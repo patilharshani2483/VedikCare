@@ -1,0 +1,96 @@
+/* VedikCare design tokens — the single source for colour, type, space, radius, depth and motion. */
+:root {
+  /* Primary */
+  --espresso: #2b160f;
+  --coffee: #442014;
+  --cocoa: #60351f;
+  --ivory: #fffdf8;
+  --cream: #f8f0e5;
+
+  /* Secondary */
+  --gold: #c49a58;
+  --gold-soft: #d9bb85;
+  --gold-deep: #8a6631; /* gold for text on light grounds (AA) */
+  --beige: #ead9c5;
+  --sage: #84916d;
+  --sage-deep: #5d6a48;
+  --olive: #a5a77b;
+
+  /* Text */
+  --text: #351d14;
+  --text-2: #6f5e54; /* tuned from #78675D for AA on cream */
+  --text-3: #a18d7e; /* decorative / large text only */
+  --on-dark: #f6ecdc;
+  --on-dark-2: #cdb9a3;
+
+  /* Surfaces */
+  --surface: var(--ivory);
+  --surface-2: var(--cream);
+  --surface-3: #f1e5d4;
+  --stage-bg: #efe3d2;
+  --line: rgba(53, 29, 20, 0.12);
+  --line-strong: rgba(53, 29, 20, 0.22);
+  --line-dark: rgba(246, 236, 220, 0.16);
+
+  /* Feedback */
+  --ok: #4d6b37;
+  --ok-bg: rgba(77, 107, 55, 0.1);
+  --error: #9b2c1f;
+  --error-bg: #f7e1dc;
+
+  /* Type */
+  --font-serif: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-display: clamp(3.1rem, 1.6rem + 5.6vw, 7.4rem);
+  --fs-h1: clamp(2.7rem, 1.7rem + 3.9vw, 5.4rem);
+  --fs-h2: clamp(2.2rem, 1.5rem + 2.6vw, 4rem);
+  --fs-h3: clamp(1.55rem, 1.3rem + 0.9vw, 2.15rem);
+  --fs-h4: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --fs-lead: clamp(1.06rem, 1rem + 0.3vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-sm: 0.9rem;
+  --fs-xs: 0.8rem;
+  --fs-label: 0.72rem;
+
+  --lh-tight: 1.02;
+  --lh-heading: 1.08;
+  --lh-body: 1.65;
+  --track-label: 0.2em;
+
+  /* Space */
+  --gutter: clamp(1.25rem, 0.6rem + 3.2vw, 3.5rem);
+  --container: 1360px;
+  --container-narrow: 860px;
+  --section: clamp(5rem, 3rem + 7vw, 10.5rem);
+  --section-sm: clamp(3.5rem, 2.4rem + 4vw, 6.5rem);
+  --stack: clamp(1.5rem, 1rem + 2vw, 3rem);
+
+  /* Shape */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 32px;
+  --r-xl: 48px;
+  --r-pill: 999px;
+
+  /* Depth — warm, low, layered */
+  --shadow-1: 0 1px 2px rgba(43, 22, 15, 0.06), 0 2px 8px rgba(43, 22, 15, 0.05);
+  --shadow-2: 0 2px 6px rgba(43, 22, 15, 0.06), 0 18px 40px -12px rgba(43, 22, 15, 0.18);
+  --shadow-3: 0 4px 10px rgba(43, 22, 15, 0.08), 0 40px 80px -24px rgba(43, 22, 15, 0.32);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-fast: 180ms;
+  --t-med: 380ms;
+  --t-slow: 900ms;
+
+  --header-h: 76px;
+  --scrollbar: 0px;
+}
+
+@media (max-width: 900px) {
+  :root { --header-h: 64px; }
+}

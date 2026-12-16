@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+# QA artefacts (regenerate with the qa/ scripts)
+qa/out
+qa/shots
+qa/sec
+qa/*.png
+*.log

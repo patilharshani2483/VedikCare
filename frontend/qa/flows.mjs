@@ -1,0 +1,172 @@
+// Interaction QA against a running build. Never submits real orders or messages:
+// any request to order-creating / message-sending endpoints is aborted and reported.
+import { chromium } from 'playwright-core';
+const base = process.argv[2] ?? 'http://localhost:4173';
+const browser = await chromium.launch({ channel: 'msedge' });
+const results = [];
+const ok = (name, pass, info = '') => results.push(`${pass ? '✓' : '✗'} ${name}${info ? ' — ' + info : ''}`);
+const blocked = [];
+async function newPage(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+  await ctx.route(/\/api\/(orders\/create|orders\/verify|contact|order\/remind)/, (r) => { blocked.push(r.request().url()); r.abort(); });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && !/status of 4\d\d/.test(m.text()) && page.errors.push(m.text()));
+  return page;
+}
+const count = (p) => p.locator('.header__count').innerText();
+
+// 1. Cart: add from product page, drawer, qty, remove
+{
+  const p = await newPage();
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /^Add to cart/ }).first().click();
+  await p.waitForTimeout(500);
+  const drawer = p.locator('.drawer__panel');
+  ok('add to cart opens drawer', await drawer.isVisible());
+  ok('header count = 1', (await count(p)) === '1', await count(p));
+  await drawer.getByRole('button', { name: /increase/i }).first().click();
+  await p.waitForTimeout(200);
+  ok('increase qty → 2', (await count(p)) === '2', await count(p));
+  const stored = await p.evaluate(() => localStorage.getItem('vedikcare-cart'));
+  ok('cart persisted in vedikcare-cart (v3, shared key)', /"version":3/.test(stored) && /vc-protein-chocolate-28x36g/.test(stored), stored?.slice(0, 120));
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(400);
+  ok('Escape closes drawer', !(await p.locator('.drawer').evaluate((e) => e.classList.contains('is-open'))));
+  await p.goto(base + '/cart', { waitUntil: 'networkidle' });
+  const cartText = await p.locator('main').innerText();
+  ok('/cart shows 2 boxes total ₹4,478.40', /4,478\.40/.test(cartText));
+  await p.getByRole('button', { name: /remove/i }).first().click();
+  await p.waitForTimeout(400);
+  ok('remove empties cart', /empty/i.test(await p.locator('main').innerText()));
+  ok('no console errors (cart)', p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+
+// 2. Deep link ?cart=3 + checkout validation, pincode, coupon
+{
+  const p = await newPage();
+  await p.goto(base + '/checkout?cart=3', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(500);
+  const t = await p.locator('main').innerText();
+  ok('?cart=3 deep link → 3 boxes on checkout', /×\s*3|Qty\s*3|3 boxes/i.test(t) || (await p.evaluate(() => localStorage.getItem('vedikcare-cart'))).includes('"qty":3'));
+  await p.getByRole('button', { name: /^Pay .* securely/ }).click();
+  await p.waitForTimeout(300);
+  const errs = await p.locator('[aria-invalid="true"]').count();
+  ok('empty submit → client-side errors, nothing sent', errs >= 5 && blocked.length === 0, `${errs} invalid fields`);
+  const pin = p.getByLabel('Pincode');
+  await pin.fill('395007');
+  await p.waitForTimeout(2500);
+  const city = await p.getByLabel('City').inputValue();
+  ok('pincode 395007 → city autofilled + quote', /surat/i.test(city), `city=${city}`);
+  const t2 = await p.locator('main').innerText();
+  ok('delivery estimate shown', /deliver|arriv/i.test(t2));
+  await pin.fill('110001');
+  await p.waitForTimeout(2500);
+  const t3 = await p.locator('main').innerText();
+  ok('pincode 110001 → not serviceable message', /gujarat/i.test(t3) && /can.t deliver|not deliver|only/i.test(t3));
+  await p.getByRole('button', { name: /have a coupon/i }).click();
+  const couponInput = p.getByLabel('Coupon code');
+  if (await couponInput.count()) {
+    await couponInput.fill('NOTAREALCODE123');
+    await p.getByRole('button', { name: /^apply$/i }).click();
+    await p.waitForTimeout(2500);
+    const ct = await p.locator('.coupon .field__error').innerText().catch(() => '');
+    ok('invalid coupon → server message shown', ct.length > 0 && !/applied/i.test(ct), ct.replace(/\s+/g, ' ').slice(0, 100));
+  } else ok('coupon input found', false);
+  ok('no console errors (checkout)', p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+
+// 3. Search dialog, mega menu
+{
+  const p = await newPage();
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.keyboard.press('Control+k');
+  await p.waitForTimeout(300);
+  await p.keyboard.type('moringa');
+  await p.waitForTimeout(300);
+  const res = await p.getByRole('dialog', { name: 'Search VedikCare' }).innerText();
+  ok('Ctrl+K search finds Moringa', /moringa/i.test(res));
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: /^Shop/ }).first().hover().catch(() => {});
+  await p.locator('.header__nav').getByText('Shop', { exact: true }).hover();
+  await p.waitForTimeout(500);
+  ok('Shop mega menu opens on hover', await p.locator('#mega-shop').evaluate((e) => e.classList.contains('is-open')));
+  ok('no console errors (search/menu)', p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+
+// 4. Stage: auto-rotation, drag, hover pause, reduced motion
+{
+  const p = await newPage();
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  const stage = p.locator('.pdp-display .stage').first();
+  await stage.scrollIntoViewIfNeeded();
+  await p.mouse.move(5, 5);
+  const ang = () => stage.evaluate((e) => parseFloat(getComputedStyle(e.querySelector('[style*="--a"]') ?? e).getPropertyValue('--a')) || 0);
+  const a1 = await ang(); await p.waitForTimeout(1000); const a2 = await ang();
+  ok('platform auto-rotates (~16–22 deg/s)', Math.abs(a2 - a1) > 10 && Math.abs(a2 - a1) < 30, `${(a2 - a1).toFixed(1)}°/s`);
+  const box = await stage.boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height * 0.75);
+  await p.waitForTimeout(900);
+  const h1 = await ang(); await p.waitForTimeout(600); const h2 = await ang();
+  ok('hover pauses rotation', Math.abs(h2 - h1) < 1, `${(h2 - h1).toFixed(2)}°`);
+  await p.mouse.down(); await p.mouse.move(box.x + box.width / 2 + 200, box.y + box.height * 0.75, { steps: 10 }); await p.mouse.up();
+  await p.waitForTimeout(100);
+  const d = await ang();
+  ok('drag turns platform', Math.abs(d - h2) > 20, `${(d - h2).toFixed(1)}°`);
+  await p.context().close();
+  const r = await newPage({ reducedMotion: 'reduce' });
+  await r.goto(base + '/shop', { waitUntil: 'networkidle' });
+  const s2 = r.locator('.pdp-display .stage').first();
+  await s2.scrollIntoViewIfNeeded(); await r.mouse.move(5, 5);
+  const g = () => s2.evaluate((e) => parseFloat(getComputedStyle(e.querySelector('[style*="--a"]') ?? e).getPropertyValue('--a')) || 0);
+  const r1 = await g(); await r.waitForTimeout(1000); const r2 = await g();
+  ok('reduced motion: no auto-rotation', Math.abs(r2 - r1) < 0.5, `${(r2 - r1).toFixed(2)}°`);
+  const revealHidden = await r.evaluate(() => [...document.querySelectorAll('[data-reveal]')].filter((e) => getComputedStyle(e).opacity === '0').length);
+  ok('reduced motion: no hidden reveal content', revealHidden === 0, `${revealHidden} hidden`);
+  await r.context().close();
+}
+
+// 5. Mobile menu + mobile buy bar
+{
+  const p = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Open menu' }).click();
+  await p.waitForTimeout(500);
+  const menu = p.getByRole('dialog', { name: 'Menu' });
+  ok('mobile menu opens', await menu.isVisible());
+  await menu.getByRole('link', { name: /^FAQ/ }).first().click();
+  await p.waitForURL('**/faq');
+  ok('mobile menu link navigates (client-side) to /faq', p.url().endsWith('/faq'));
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.evaluate(() => window.scrollTo(0, 3200)); await p.waitForTimeout(500);
+  ok('mobile buy bar visible after scrolling past buy box', await p.locator('.buybar').evaluate((e) => e.classList.contains('is-on') && getComputedStyle(e).visibility !== 'hidden'));
+  ok('no console errors (mobile)', p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+
+// 6. Contact + Track validation (no messages sent)
+{
+  const p = await newPage();
+  await p.goto(base + '/contact', { waitUntil: 'networkidle' });
+  await p.locator('main form').first().getByRole('button', { name: /send/i }).click();
+  await p.waitForTimeout(300);
+  ok('contact empty submit → client errors, nothing sent', (await p.locator('[aria-invalid="true"]').count()) >= 2 && blocked.length === 0);
+  await p.goto(base + '/track', { waitUntil: 'networkidle' });
+  const f = p.locator('main form').first();
+  const inputs = f.locator('input');
+  await inputs.nth(0).fill('VC-000000');
+  await inputs.nth(1).fill('nobody@example.com');
+  await f.getByRole('button').first().click();
+  await p.waitForTimeout(3000);
+  const tt = await p.locator('main').innerText();
+  ok('track unknown order → friendly not-found message', /couldn.t find|not find|no order|check/i.test(tt));
+  await p.context().close();
+}
+
+await browser.close();
+console.log(results.join('\n'));
+console.log('blocked side-effect requests:', blocked.length ? blocked : 'none');
