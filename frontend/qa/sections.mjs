@@ -8,9 +8,9 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 await page.goto(url, { waitUntil: 'networkidle' });
-const n = await page.evaluate(() => document.querySelectorAll('main > *').length);
+const n = await page.evaluate(() => document.querySelectorAll('main > .page > *').length);
 for (let i = 0; i < n; i++) {
-  const top = await page.evaluate((i) => { const el = document.querySelectorAll('main > *')[i]; const y = el.getBoundingClientRect().top + scrollY; return { y, cls: el.className, h: el.offsetHeight }; }, i);
+  const top = await page.evaluate((i) => { const el = document.querySelectorAll('main > .page > *')[i]; const y = el.getBoundingClientRect().top + scrollY; return { y, cls: el.className, h: el.offsetHeight }; }, i);
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top.y);
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${prefix}-${String(i).padStart(2, '0')}.png` });

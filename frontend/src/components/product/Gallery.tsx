@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Icon } from '../ui/Icon';
 
 interface Slide { kind: 'cutout' | 'photo'; base: string; ext?: string; w: number; h: number; alt: string; small?: number; label: string }
 
@@ -9,12 +10,41 @@ const slides: Slide[] = [
   { kind: 'cutout', base: '/assets/hero/glass-shake', w: 416, h: 915, alt: 'A glass of chocolate shake made with one sachet (serving suggestion)', label: 'Serving suggestion' },
 ];
 
-/** Product imagery with crossfading slides and accessible thumbnails. */
+/**
+ * Product imagery: crossfading slides, accessible thumbnails and arrows,
+ * mouse hover-zoom that follows the pointer, and swipe on touch screens.
+ */
 export function Gallery() {
   const [i, setI] = useState(0);
+  const main = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const go = (d: number) => setI((n) => (n + d + slides.length) % slides.length);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !main.current) return;
+    const r = main.current.getBoundingClientRect();
+    main.current.style.setProperty('--zx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    main.current.style.setProperty('--zy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  };
+
   return (
     <div className="gallery">
-      <div className="gallery__main">
+      <div
+        ref={main}
+        className="gallery__main"
+        onPointerMove={onMove}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && main.current?.classList.add('is-zoom')}
+        onPointerLeave={() => main.current?.classList.remove('is-zoom')}
+        onPointerDown={(e) => { if (e.pointerType !== 'mouse') swipe.current = { x: e.clientX, y: e.clientY }; }}
+        onPointerUp={(e) => {
+          const s = swipe.current;
+          swipe.current = null;
+          if (!s) return;
+          const dx = e.clientX - s.x;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - s.y)) go(dx < 0 ? 1 : -1);
+        }}
+        onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}
+      >
         {slides.map((s, n) => {
           const stem = s.base;
           return (
@@ -36,6 +66,8 @@ export function Gallery() {
             </figure>
           );
         })}
+        <button type="button" className="gallery__nav gallery__nav--prev" aria-label="Previous image" onClick={() => go(-1)}><Icon name="arrow" /></button>
+        <button type="button" className="gallery__nav gallery__nav--next" aria-label="Next image" onClick={() => go(1)}><Icon name="arrow" /></button>
         <span className="gallery__count tabular" aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
       </div>
       <div className="gallery__thumbs" role="group" aria-label="Product images">

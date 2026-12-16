@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core';
 const url = process.argv[2];
 const browser = await chromium.launch({ channel: 'msedge' });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const page = await browser.newPage({ viewport: { width: +(process.argv[3] ?? 390), height: 844 } });
 await page.addInitScript(() => {
   window.__s = [];
   const d = (n) => n ? (n.tagName ?? '#text') + (n.id ? '#' + n.id : '') + (n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : '') : '?';

@@ -39,8 +39,7 @@
 }
 .stage__light {
   position: absolute; inset: -10% 0 0;
-  background: radial-gradient(42% 58% at 50% 0%, rgba(255, 249, 234, 0.95) 0%, rgba(255, 249, 234, 0) 72%);
-  mix-blend-mode: soft-light;
+  background: radial-gradient(42% 58% at 50% 0%, rgba(255, 251, 242, 0.45) 0%, rgba(255, 251, 242, 0) 72%);
 }
 .stage__leaves { /* dappled window light */
   position: absolute; inset: 0;
@@ -115,7 +114,7 @@
   will-change: transform;
 }
 .deco {
-  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0; will-change: transform;
   transform-style: preserve-3d;
   transform: rotateZ(var(--t)) translateY(-27cqw) rotateZ(calc(-1 * (var(--t) + var(--a))));
 }
@@ -177,7 +176,7 @@
   position: absolute; left: 16px; top: 16px;
   display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 0.45rem 0.9rem; border-radius: var(--r-pill);
-  background: rgba(255, 253, 248, 0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 253, 248, 0.94);
   font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; color: var(--text);
   box-shadow: var(--shadow-1);
   transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
@@ -188,7 +187,7 @@
   position: absolute; top: 14px; right: 14px; z-index: 2;
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(53, 29, 20, 0.14);
   display: grid; place-items: center;
-  background: rgba(255, 253, 248, 0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 253, 248, 0.94);
   color: var(--text); transition: background var(--t-fast), transform var(--t-fast);
 }
 .stage__pause:hover { background: var(--ivory); transform: scale(1.05); }

@@ -21,7 +21,7 @@ export function IngredientStory({ headingLevel = 'h2' }: { headingLevel?: 'h2' |
           eyebrow="What’s inside"
           title="Proteins, herbs"
           accent="& probiotics."
-          intro="A blend of plant and dairy proteins, traditional Indian botanicals and a probiotic — sweetened naturally with monk fruit."
+          intro="Plant & dairy proteins, Indian botanicals, a probiotic. Sweetened with monk fruit."
         />
 
         <div className="ingr__layout">

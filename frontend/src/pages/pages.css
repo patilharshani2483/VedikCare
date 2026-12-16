@@ -89,14 +89,7 @@
 .pdp-reviews__box { text-align: center; display: grid; justify-items: center; gap: 0.9rem; padding: clamp(2rem, 4vw, 3.5rem); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
 .pdp-reviews__box .muted { max-width: 52ch; }
 
-.pdp-related__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
-.pcard { border-radius: var(--r-lg); overflow: hidden; background: var(--cream); display: grid; }
-.pcard__media { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
-.pcard__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-out); }
-.pcard:hover .pcard__media img { transform: scale(1.04); }
-.pcard__badge { position: absolute; left: 1rem; top: 1rem; }
-.pcard__body { padding: 1.5rem 1.75rem 1.75rem; display: grid; gap: 0.6rem; justify-items: start; }
-@media (max-width: 760px) { .pdp-related__grid { grid-template-columns: 1fr; } }
+.pdp-related__grid { margin-top: 2.5rem; }
 
 .buybar {
   position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom)); z-index: 40;
@@ -160,9 +153,14 @@
 @media (max-width: 480px) { .recipe__in ul { columns: 1; } }
 
 /* ========================================================= INGREDIENTS */
+@property --orb { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.ing-orbit { animation: orbit 90s linear infinite; }
+.ing-orbit:hover { animation-play-state: paused; }
+.ing-orbit img:hover { scale: 1.14; }
+@keyframes orbit { to { --orb: 360deg; } }
 .ing-orbit { position: relative; aspect-ratio: 1; width: min(100%, 460px); justify-self: center; margin-inline: auto; }
 .ing-orbit::before { content: ''; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed rgba(196, 154, 88, 0.6); }
-.ing-orbit img { position: absolute; left: 50%; top: 50%; width: 22%; margin: -11%; border-radius: 50%; filter: drop-shadow(0 12px 14px rgba(43, 22, 15, 0.2)); transform: rotate(calc(var(--n) * 45deg)) translateY(-205%) rotate(calc(var(--n) * -45deg)); animation: orbitIn 1s var(--ease-out) both; animation-delay: calc(0.3s + var(--n) * 0.07s); }
+.ing-orbit img { position: absolute; left: 50%; top: 50%; width: 22%; margin: -11%; border-radius: 50%; filter: drop-shadow(0 12px 14px rgba(43, 22, 15, 0.2)); transform: rotate(calc(var(--n) * 45deg + var(--orb))) translateY(-205%) rotate(calc(var(--n) * -45deg - var(--orb))); transition: scale 0.5s var(--ease-spring); animation: orbitIn 1s var(--ease-out) both; animation-delay: calc(0.3s + var(--n) * 0.07s); }
 @keyframes orbitIn { from { opacity: 0; transform: rotate(calc(var(--n) * 45deg - 30deg)) translateY(-150%) rotate(calc(var(--n) * -45deg + 30deg)); } }
 .ing-orbit__core { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--espresso); color: var(--ivory); display: grid; place-content: center; text-align: center; box-shadow: 0 0 0 10px rgba(255, 253, 248, 0.6), var(--shadow-3); }
 .ing-orbit__core span { font-family: var(--font-serif); font-size: clamp(2.6rem, 2rem + 2vw, 4rem); line-height: 1; }
@@ -359,3 +357,23 @@
 .simple { padding-block: var(--section); display: grid; gap: 1.25rem; justify-items: start; max-width: 900px; }
 .simple__big { font-family: var(--font-serif); font-size: clamp(6rem, 4rem + 10vw, 14rem); line-height: 0.8; color: var(--beige); font-style: italic; }
 .simple__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* Read-more disclosure (About): keeps the full founder story in the page, shows one line by default */
+.more { display: grid; gap: 1.1rem; }
+.more summary { list-style: none; display: inline-flex; align-items: center; gap: 0.7rem; width: fit-content; cursor: pointer; font-family: var(--font-sans); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cocoa); padding-block: 0.4rem; }
+.more summary::-webkit-details-marker { display: none; }
+.more__icon { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1px solid currentColor; transition: transform 0.5s var(--ease-spring), background-color var(--t-med); }
+.more__icon::before, .more__icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: currentColor; translate: -50% -50%; }
+.more__icon::after { rotate: 90deg; transition: rotate 0.4s var(--ease-out); }
+.more[open] .more__icon::after { rotate: 0deg; }
+.more summary:hover .more__icon { transform: scale(1.1); }
+.more__close, .more[open] .more__open { display: none; }
+.more[open] .more__close { display: inline; }
+.more[open] > :not(summary) { animation: fadeUp 0.7s var(--ease-out) both; }
+
+.more--dark summary { color: var(--gold-soft); }
+.chapter__lead { font-size: 1.12em; }
+
+.cartpage__empty { grid-column: 1 / -1; display: grid; gap: 2rem; }
+.simple__cards { margin-top: clamp(2.5rem, 2rem + 3vw, 4.5rem); width: 100%; text-align: left; }
+.cartpage__empty .pc-grid { justify-self: stretch; }

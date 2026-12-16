@@ -20,7 +20,7 @@ for (const width of w.split(',').map(Number)) {
     });
     await page.waitForTimeout(500);
     const info = await page.evaluate(() => ({
-      path: location.pathname, title: document.title, unrevealed: document.querySelectorAll('[data-reveal]:not(.is-in)').length,
+      path: location.pathname, title: document.title, unrevealed: document.querySelectorAll('[data-reveal]:not(.is-in), [data-stagger]:not(.is-in)').length,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       wide: [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.right > window.innerWidth + 1 && b.width > 0 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 8).map((e) => e.tagName + '.' + [...e.classList].join('.') + '@' + Math.round(e.getBoundingClientRect().right)),
     }));

@@ -11,7 +11,7 @@ import { Accordion } from '../components/ui/Accordion';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
-import { Picture } from '../components/ui/Picture';
+import { ProductCard } from '../components/product/ProductCard';
 import { QtyStepper } from '../components/ui/QtyStepper';
 import { SectionHead } from '../components/ui/SectionHead';
 import { Tabs } from '../components/ui/Tabs';
@@ -255,22 +255,9 @@ export default function Shop() {
       {/* ---------------------------------------------------- coming soon */}
       <section className="section pdp-related" id="flavours" aria-labelledby="related-title">
         <div className="container">
-          <SectionHead id="related-title" eyebrow="New flavours" title="Coming" accent="soon." intro="Out of stock for now. Take a first look." />
-          <div className="pdp-related__grid">
-            {products.filter((p) => !p.inStock).map((p, i) => (
-              <article key={p.id} className="pcard" data-reveal style={{ '--d': `${i * 0.1}s` } as React.CSSProperties}>
-                <div className="pcard__media">
-                  <Picture base={p.photo!.base} small={720} width={p.photo!.w} height={p.photo!.h} sizes="(max-width: 800px) 100vw, 50vw" alt={p.photo!.alt} />
-                  <span className="badge pcard__badge">Coming soon</span>
-                </div>
-                <div className="pcard__body">
-                  <h3 className="h3">{p.name} flavour</h3>
-                  <p className="muted">{p.description}</p>
-                  <p className="xs muted">{p.pack}</p>
-                  <ButtonLink to="/#newsletter" variant="outline" size="sm">Notify me</ButtonLink>
-                </div>
-              </article>
-            ))}
+          <SectionHead id="related-title" eyebrow="The collection" title="Three flavours." accent="One ritual." />
+          <div className="pc-grid pdp-related__grid" data-stagger>
+            {products.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </div>
       </section>

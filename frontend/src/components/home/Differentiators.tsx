@@ -8,8 +8,8 @@ export function Differentiators() {
     <section className="section diff" aria-labelledby="diff-title">
       <div className="container">
         <SectionHead id="diff-title" eyebrow="The sachet advantage" title="One sachet. One serving." accent="Total convenience." />
-        <div className="diff__grid">
-          <article className="diff__card diff__card--hero" data-reveal>
+        <div className="diff__grid" data-stagger>
+          <article className="diff__card diff__card--hero lift">
             <div className="diff__art" aria-hidden="true">
               <picture>
                 <source type="image/avif" srcSet="/assets/product/sachet-torn-body.avif" />
@@ -25,7 +25,7 @@ export function Differentiators() {
             </div>
           </article>
           {rest.map((a, i) => (
-            <article key={a.title} className={`diff__card diff__card--${i}`} data-reveal style={{ '--d': `${0.08 * (i + 1)}s` } as React.CSSProperties}>
+            <article key={a.title} className={`diff__card diff__card--${i} lift`}>
               <span className="diff__num">{String(i + 2).padStart(2, '0')}</span>
               <Icon name={a.icon} />
               <h3 className="h4">{a.title}</h3>

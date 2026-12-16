@@ -38,7 +38,7 @@ const cols = [
 
 export function Footer() {
   return (
-    <footer className="footer theme-dark">
+    <footer className="footer theme-dark curve-top">
       <div className="container">
         <div className="footer__hero">
           <p className="footer__motto" lang="hi-Latn">

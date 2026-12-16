@@ -67,8 +67,12 @@ export function ProductStage({ product, period = 18, eager = false, className = 
     const views = product.views ?? [];
     views.forEach((src) => { const i = new Image(); i.src = src; });
 
+    // Only the two rotating layers read --a: setting it on them (not on the whole plinth)
+    // keeps the per-frame style recalculation to the smallest possible subtree.
+    const spinners = plinth.querySelectorAll<HTMLElement>('.plinth__top, .plinth__spin');
     const apply = () => {
-      plinth.style.setProperty('--a', `${angle.toFixed(2)}deg`);
+      const a = `${angle.toFixed(2)}deg`;
+      spinners.forEach((el) => el.style.setProperty('--a', a));
       if (views.length && viewRef.current) {
         const n = views.length;
         const idx = ((Math.round((((angle % 360) + 360) % 360) / (360 / n)) % n) + n) % n;

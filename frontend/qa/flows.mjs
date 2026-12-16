@@ -167,6 +167,79 @@ const count = (p) => p.locator('.header__count').innerText();
   await p.context().close();
 }
 
+// 7. Visual upgrade interactions
+{
+  const p = await newPage();
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  // product card quick add
+  await p.locator('.pc').first().scrollIntoViewIfNeeded();
+  await p.getByRole('button', { name: /^Add .* to cart$/ }).first().click();
+  await p.waitForTimeout(400);
+  ok('product card quick-add → cart count 1 + drawer', (await count(p)) === '1' && await p.locator('.drawer').evaluate((e) => e.classList.contains('is-open')));
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(400);
+  // gallery arrows + hover zoom
+  await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  const main = p.locator('.gallery__main');
+  await main.hover();
+  ok('gallery hover-zoom engages', await main.evaluate((e) => e.classList.contains('is-zoom')));
+  await p.getByRole('button', { name: 'Next image' }).click();
+  await p.waitForTimeout(200);
+  ok('gallery next arrow → image 2', (await p.locator('.gallery__count').innerText()).startsWith('02'));
+  await p.getByRole('button', { name: 'Previous image' }).click();
+  await p.getByRole('button', { name: 'Previous image' }).click();
+  ok('gallery previous wraps → image 4', (await p.locator('.gallery__count').innerText()).startsWith('04'));
+  // magnetic CTA
+  const cta = p.locator('.pdp__add');
+  const bb = await cta.boundingBox();
+  await p.mouse.move(bb.x + bb.width * 0.5, bb.y + bb.height * 0.5);
+  await p.mouse.move(bb.x + bb.width * 0.8, bb.y + bb.height * 0.3, { steps: 4 });
+  await p.waitForTimeout(100);
+  ok('magnetic CTA follows pointer', (await cta.evaluate((e) => e.style.translate)) !== '');
+  // page transition on client navigation
+  await p.locator('.header__nav').getByRole('link', { name: 'FAQ' }).click();
+  await p.waitForURL('**/faq');
+  await p.waitForTimeout(500);
+  ok('client navigation plays page entrance', await p.locator('main .page').evaluate((e) => e.classList.contains('page--enter')));
+  ok('no console errors (visual)', p.errors.length === 0, p.errors.join(' | '));
+  await p.context().close();
+}
+{
+  const p = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  const box = await p.locator('.gallery__main').boundingBox();
+  const y = box.y + box.height / 2;
+  await p.locator('.gallery__main').dispatchEvent('pointerdown', { pointerType: 'touch', clientX: box.x + box.width - 30, clientY: y });
+  await p.locator('.gallery__main').dispatchEvent('pointerup', { pointerType: 'touch', clientX: box.x + 30, clientY: y });
+  await p.waitForTimeout(200);
+  ok('gallery swipe left → next image (touch)', (await p.locator('.gallery__count').innerText()).startsWith('02'));
+  await p.goto(base + '/about', { waitUntil: 'networkidle' });
+  const more = p.locator('details.more').first();
+  await more.locator('summary').click();
+  ok('About "Read more" expands the full chapter', await more.evaluate((e) => e.open && e.querySelectorAll('p').length > 0));
+  await p.context().close();
+}
+{
+  const p = await newPage();
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  const y = await p.evaluate(() => { const r = document.querySelector('.reel').getBoundingClientRect(); return r.top + scrollY + (r.height - innerHeight) / 2; });
+  await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y);
+  await p.waitForTimeout(300);
+  const tx = await p.locator('.reel__track').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+  ok('reel: vertical scroll moves the strip sideways', tx < -200, `${Math.round(tx)}px`);
+  await p.evaluate(() => document.querySelector('.nutri__big').scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await p.waitForTimeout(2000);
+  const nums = await p.locator('.nutri__big dd .tabular').allInnerTexts();
+  ok('nutrition counters settle on verified values', nums.join(',') === '24,138,0,1', nums.join(','));
+  await p.context().close();
+  const r = await newPage({ reducedMotion: 'reduce' });
+  await r.goto(base + '/', { waitUntil: 'networkidle' });
+  const h = await r.locator('.reel').evaluate((e) => getComputedStyle(e.querySelector('.reel__sticky')).position);
+  ok('reduced motion: reel becomes a plain swipe row (no pinning)', h === 'static');
+  ok('reduced motion: hero numbers shown as-is', (await r.locator('.hero__stats dd .tabular').first().innerText()) === '24');
+  await r.context().close();
+}
+
 await browser.close();
 console.log(results.join('\n'));
 console.log('blocked side-effect requests:', blocked.length ? blocked : 'none');

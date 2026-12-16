@@ -2,10 +2,12 @@ import { CartLine, CartSummary } from '../components/cart/CartLines';
 import { ButtonLink } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
 import { PageHead } from '../components/ui/PageHead';
-import { PRICE, delivery } from '../content/site';
+import { PRICE, delivery, products } from '../content/site';
 import { useCart } from '../lib/cart';
 import { formatINR } from '../lib/money';
 import { Seo } from '../lib/seo';
+import '../components/product/product.css';
+import { ProductCard } from '../components/product/ProductCard';
 import './pages.css';
 
 export default function Cart() {
@@ -19,8 +21,10 @@ export default function Cart() {
         <div className="container cartpage__grid">
           {items.length === 0 ? (
             <div className="cartpage__empty">
-              <p className="lead">One box holds 28 single-serve sachets — a month of shakes.</p>
-              <ButtonLink to="/shop" size="lg" arrow>Shop sachets</ButtonLink>
+              <p className="lead">28 sachets. A month of shakes.</p>
+              <div className="pc-grid" data-stagger>
+                {products.map((p) => <ProductCard key={p.id} product={p} />)}
+              </div>
             </div>
           ) : (
             <>

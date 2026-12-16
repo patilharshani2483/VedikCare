@@ -6,7 +6,9 @@ export function BrandStory() {
   return (
     <section className="story" aria-labelledby="story-title">
       <div className="story__media" data-reveal="fade">
-        <Picture base="/assets/product/vanilla-box-and-sachet-1200" small={720} width={1200} height={800} sizes="100vw" alt="" />
+        <div className="story__parallax" data-parallax="0.14">
+          <Picture base="/assets/product/vanilla-box-and-sachet-1200" small={720} width={1200} height={800} sizes="100vw" alt="" />
+        </div>
         <div className="story__shade" />
         <div className="container story__over">
           <p className="label">The story behind VedikCare</p>
@@ -25,8 +27,6 @@ export function BrandStory() {
         </div>
         <div className="story__text" data-reveal style={{ '--d': '.1s' } as React.CSSProperties}>
           <p className="story__lead">{story.lead}</p>
-          <p className="muted">{story.chapters[0].paragraphs[0]}</p>
-          <p className="muted">{story.chapters[2].paragraphs[4]}</p>
           <div className="story__ctas">
             <ButtonLink to="/about" arrow>Discover our story</ButtonLink>
             <span className="story__made">Marketed from Surat · Made in Navsari, Gujarat</span>

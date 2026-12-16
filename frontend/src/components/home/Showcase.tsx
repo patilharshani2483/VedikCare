@@ -28,7 +28,7 @@ export function Showcase() {
             eyebrow="The collection"
             title="A closer look"
             accent="at every serve."
-            intro="Turn the display to take it in. Every box holds 28 single-serve sachets — one perfect shake each."
+            intro="Drag to turn. 28 single-serve sachets in every box."
           />
           <Tabs
             label="Choose a flavour"
@@ -39,16 +39,17 @@ export function Showcase() {
         </div>
 
         <div className="showcase__stage" data-reveal>
+          <span className="showcase__halo" aria-hidden="true" />
           <ProductStage key={p.id} product={p} period={18} />
         </div>
 
-        <div className="showcase__info" key={p.id}>
+        <div className="showcase__info showcase__swap" key={p.id}>
           <div className="showcase__main">
             <p className="label">{p.inStock ? 'Available now' : 'Coming soon'}</p>
             <h3 className="h2">{p.fullName.replace('VedikCare Protein Powder – ', '')}</h3>
             <p className="showcase__qty">{p.pack}</p>
             <p className="showcase__desc">{p.description}</p>
-            <ul className="showcase__promises">
+            <ul className="showcase__promises" data-stagger>
               {promises.map((x) => <li key={x} className="chip"><Icon name="check" /> {x}</li>)}
             </ul>
           </div>
@@ -63,7 +64,7 @@ export function Showcase() {
                 </dl>
                 <ul className="showcase__benefits">
                   {benefits.map((b) => (
-                    <li key={b.title}><Icon name={b.icon} /><span><strong>{b.title}.</strong> {b.text}</span></li>
+                    <li key={b.title}><Icon name={b.icon} /><span>{b.title}</span></li>
                   ))}
                 </ul>
               </>

@@ -30,7 +30,7 @@ export default function Ingredients() {
         eyebrow="What’s inside"
         title="Proteins, herbs"
         accent="& probiotics."
-        intro="A blend of plant and dairy proteins, traditional Indian botanicals and a probiotic — sweetened naturally with monk fruit. Here is every ingredient, and every number on the pack."
+        intro="Nine ingredients. Every number from the pack."
         aside={
           <div className="ing-orbit" aria-hidden="true">
             {ingredients.filter((i) => i.image).map((i, n) => (

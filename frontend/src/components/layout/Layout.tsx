@@ -1,5 +1,6 @@
-import { Suspense, useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { useMagnetic, useParallax } from '../../hooks/useMotion';
 import { useRevealObserver } from '../../hooks/useReveal';
 import { applyCartDeepLink, useCart } from '../../lib/cart';
 import { CartDrawer } from '../cart/CartDrawer';
@@ -29,8 +30,36 @@ function ScrollManager() {
   return null;
 }
 
+/**
+ * Keys page content by path so each navigation mounts fresh with an entrance animation.
+ * The first page (server-rendered) never animates, so it paints immediately.
+ */
+function PageFrame({ pathname, animate, children }: { pathname: string; animate: boolean; children: ReactNode }) {
+  return <div key={pathname} className={animate ? 'page page--enter' : 'page'}>{children}</div>;
+}
+
+/** Tracked outside Suspense: a lazy page suspending must not make us forget we navigated. */
+function useNavigated() {
+  const { pathname } = useLocation();
+  const [firstPath] = useState(pathname);
+  const navigated = useRef(false);
+  if (pathname !== firstPath) navigated.current = true;
+  return { pathname, animate: navigated.current };
+}
+
+function PageLoader() {
+  return (
+    <div className="page-loading" aria-busy="true" aria-label="Loading">
+      <div className="loader"><img src="/assets/brand/logo-mark.webp" alt="" width={44} height={44} /></div>
+    </div>
+  );
+}
+
 export function Layout({ chrome = true, children }: { chrome?: boolean; children?: ReactNode }) {
   useRevealObserver();
+  const nav = useNavigated();
+  useParallax();
+  useMagnetic();
   useEffect(() => {
     void useCart.persist.rehydrate();
     applyCartDeepLink();
@@ -44,7 +73,7 @@ export function Layout({ chrome = true, children }: { chrome?: boolean; children
       {chrome && <AnnouncementBar />}
       {chrome && <Header />}
       <main id="main" tabIndex={-1}>
-        <Suspense fallback={<div className="page-loading" aria-busy="true" />}>{children ?? <Outlet />}</Suspense>
+        <Suspense fallback={<PageLoader />}><PageFrame pathname={nav.pathname} animate={nav.animate}>{children ?? <Outlet />}</PageFrame></Suspense>
       </main>
       {chrome && <Footer />}
       <CartDrawer />

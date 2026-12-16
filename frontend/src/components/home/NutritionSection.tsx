@@ -1,5 +1,6 @@
 import { nutrition, product } from '../../content/site';
 import { NutritionTable } from '../product/NutritionTable';
+import { CountUp } from '../ui/CountUp';
 import { SectionHead } from '../ui/SectionHead';
 
 export function NutritionSection({ id = 'nutrition' }: { id?: string }) {
@@ -7,12 +8,12 @@ export function NutritionSection({ id = 'nutrition' }: { id?: string }) {
     <section className="section nutri" id={id} aria-labelledby={`${id}-title`}>
       <div className="container nutri__grid">
         <div className="nutri__left">
-          <SectionHead id={`${id}-title`} eyebrow="Nutrition per 36 g sachet" title="Complete nutrition" accent="in every serve." intro="Every nutrient is on the pack and on this site. No added sugar, no artificial sweeteners, no fillers." />
+          <SectionHead id={`${id}-title`} eyebrow="Nutrition per 36 g sachet" title="Complete nutrition" accent="in every serve." intro="Every number, straight from the pack." />
           <dl className="nutri__big">
             {nutrition.highlights.map((h, i) => (
               <div key={h.label} data-reveal style={{ '--d': `${i * 0.08}s` } as React.CSSProperties}>
                 <dt>{h.label}</dt>
-                <dd><span className="tabular">{h.value}</span><small>{h.unit}</small></dd>
+                <dd><CountUp value={Number(h.value)} /><small>{h.unit}</small></dd>
               </div>
             ))}
           </dl>

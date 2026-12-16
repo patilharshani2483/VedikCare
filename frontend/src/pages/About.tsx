@@ -60,9 +60,15 @@ export default function About() {
                 <h3 className="h2 chapter__title">{c.title}</h3>
               </div>
               <div className="chapter__body prose">
-                {c.paragraphs.map((p, n) => (
-                  <p key={n} className={p.length < 70 ? 'chapter__pull' : ''}>{p}</p>
-                ))}
+                <p className="chapter__lead">{c.paragraphs[0]}</p>
+                {c.paragraphs.length > 1 && (
+                  <details className="more">
+                    <summary><span className="more__open">Read more</span><span className="more__close">Read less</span><span className="more__icon" aria-hidden="true" /></summary>
+                    {c.paragraphs.slice(1).map((p, n) => (
+                      <p key={n} className={p.length < 70 ? 'chapter__pull' : ''}>{p}</p>
+                    ))}
+                  </details>
+                )}
               </div>
             </article>
           ))}
@@ -75,7 +81,13 @@ export default function About() {
           <p className="label" data-reveal>A note from {story.founder.name}</p>
           <h2 id="note-title" className="sr-only">A note from the founder</h2>
           <div className="about-note__body" data-reveal>
-            {story.note.map((p, i) => <p key={i}>{p}</p>)}
+            {story.note.slice(0, 2).map((p, i) => <p key={i}>{p}</p>)}
+            {story.note.length > 2 && (
+              <details className="more more--dark">
+                <summary><span className="more__open">Read the full note</span><span className="more__close">Read less</span><span className="more__icon" aria-hidden="true" /></summary>
+                {story.note.slice(2).map((p, i) => <p key={i}>{p}</p>)}
+              </details>
+            )}
           </div>
           <div className="about-note__sig" data-reveal>
             <span className="story__mono" aria-hidden="true">{story.founder.initials}</span>

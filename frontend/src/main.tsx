@@ -5,6 +5,7 @@ import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './components/ui/ui.css';
+import './styles/motion.css';
 // Global styles first so component styles (imported via App) win ties.
 import { App } from './App';
 

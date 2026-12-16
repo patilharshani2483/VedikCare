@@ -1,0 +1,20 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'msedge' });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
+await p.evaluate(() => document.querySelector('.showcase__stage').scrollIntoView({ block: 'center', behavior: 'instant' }));
+await p.mouse.move(5, 5);
+const sample = (label) => p.evaluate(async (label) => {
+  const t = []; let last = performance.now();
+  await new Promise((res) => { const end = last + 2000; const loop = (n) => { t.push(n - last); last = n; n < end ? requestAnimationFrame(loop) : res(); }; requestAnimationFrame(loop); });
+  t.sort((a, b) => a - b);
+  return `${label}: median ${t[t.length >> 1].toFixed(1)}ms p95 ${t[Math.floor(t.length * 0.95)].toFixed(1)}ms slow ${t.filter((x) => x > 33.4).length}/${t.length}`;
+}, label);
+console.log(await sample('as built'));
+await p.addStyleTag({ content: '.showcase__halo{display:none}' });
+console.log(await sample('no halo'));
+await p.addStyleTag({ content: 'body::after{display:none}' });
+console.log(await sample('no halo, no grain'));
+await p.getByRole('button', { name: /pause/i }).first().click().catch(() => {});
+console.log(await sample('platform paused'));
+await b.close();
