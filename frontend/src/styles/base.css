@@ -52,8 +52,8 @@ table { border-collapse: collapse; }
 .container--narrow { max-width: calc(var(--container-narrow) + var(--gutter) * 2); }
 .section { padding-block: var(--section); position: relative; }
 .section--sm { padding-block: var(--section-sm); }
-.theme-dark { background: var(--espresso); color: var(--on-dark); }
-.theme-cream { background: var(--surface-2); }
+.theme-dark { background: var(--grad-espresso); background-color: var(--espresso); color: var(--on-dark); }
+.theme-cream { background: var(--grad-sand); }
 .theme-stage { background: var(--stage-bg); }
 
 /* -------------------------------------------------------------- typography */
@@ -82,7 +82,10 @@ table { border-collapse: collapse; }
 }
 .theme-dark .label { color: var(--gold); }
 .label--rule { display: inline-flex; align-items: center; gap: 0.85rem; }
-.label--rule::before { content: ''; width: 28px; height: 1px; background: currentColor; opacity: 0.6; }
+.label--rule::before { content: ''; width: 28px; height: 1px; background: var(--grad-gold); background-size: 200% 100%; transform-origin: left; }
+/* Golden rule draws in when its label is revealed */
+.js-reveal .label--rule[data-reveal]::before { transform: scaleX(0); transition: transform 1.2s var(--ease-out) 0.2s; }
+.js-reveal .label--rule[data-reveal].is-in::before { transform: scaleX(1); }
 
 .lead { font-size: var(--fs-lead); line-height: 1.6; color: var(--text-2); font-weight: 450; max-width: 60ch; }
 .theme-dark .lead { color: var(--on-dark-2); }
