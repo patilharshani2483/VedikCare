@@ -1,103 +1,185 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { allergen, brand, caution, company, contact, policies, trust } from '../../content/site';
-import { Icon, Sprig } from '../ui/Icon';
+import { allergen, caution, company, contact, policies } from '../../content/site';
+import { ApiError } from '../../lib/api';
+import { sendLaunchSignup, validEmail } from '../../lib/launchSignup';
+import { Icon } from '../ui/Icon';
 import { Logo } from './Logo';
 
-const cols = [
+const NAV = [
   {
     title: 'Shop',
     links: [
-      { label: 'Protein Powder — Chocolate', to: '/shop' },
-      { label: 'Coming soon: Coffee & Vanilla', to: '/shop#flavours' },
+      { label: 'Chocolate protein', to: '/shop' },
+      { label: 'Coffee & vanilla — soon', to: '/shop#flavours' },
       { label: 'Compare flavours', to: '/#compare' },
       { label: 'Your bag', to: '/cart' },
     ],
   },
   {
-    title: 'Learn',
+    title: 'Discover',
     links: [
       { label: 'Our story', to: '/about' },
       { label: 'Ingredients', to: '/ingredients' },
-      { label: 'Nutrition facts', to: '/ingredients#nutrition' },
+      { label: 'Nutrition', to: '/ingredients#nutrition' },
       { label: 'How to use', to: '/#how-to-use' },
-      { label: 'FAQs', to: '/faq' },
     ],
   },
   {
-    title: 'Help',
+    title: 'Care',
     links: [
       { label: 'Track your order', to: '/track' },
+      { label: 'FAQs', to: '/faq' },
       { label: 'Contact us', to: '/contact' },
-      { label: 'Shipping policy', to: policies.shipping },
-      { label: 'Refund & cancellation', to: policies.refund },
-      { label: 'Privacy notice', to: policies.privacy },
-      { label: 'Terms of service', to: policies.terms },
     ],
   },
 ];
 
+const LEGAL = [
+  { label: 'Shipping', to: policies.shipping },
+  { label: 'Refunds & cancellation', to: policies.refund },
+  { label: 'Privacy', to: policies.privacy },
+  { label: 'Terms', to: policies.terms },
+];
+
+/** Verified payment options (Razorpay checkout; cash on delivery at ₹100 extra). */
+const PAY = ['UPI', 'Cards', 'Netbanking', 'Wallets', 'Cash on delivery'];
+
+const BADGE = 'SHOP SACHETS • EK SACHET • POORA SWAAD • ';
+const LEAF = 'M50 4C22 26 10 58 26 92c4 8 10 4 12-2C50 62 60 34 50 4z';
+
+function FooterSignup() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim().length < 2) return setError('Please enter your name.');
+    if (!validEmail(email)) return setError('Please enter a valid email address.');
+    setState('sending');
+    setError(null);
+    try {
+      await sendLaunchSignup(name, email, website);
+      setState('sent');
+    } catch (err) {
+      setState('idle');
+      setError(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    }
+  };
+
+  if (state === 'sent') {
+    return <p className="ft__sent" role="status">Thank you, {name.trim().split(' ')[0]} — we’ll write when coffee &amp; vanilla land.</p>;
+  }
+  return (
+    <form className="ft__form" onSubmit={submit} noValidate aria-label="Launch updates">
+      <label className="sr-only" htmlFor="ft-name">Your name</label>
+      <input id="ft-name" className="ft__input" placeholder="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+      <label className="sr-only" htmlFor="ft-email">Email</label>
+      <input id="ft-email" className="ft__input" type="email" inputMode="email" placeholder="Email address" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
+      <button type="submit" className="ft__send" disabled={state === 'sending'} aria-label="Notify me">
+        {state === 'sending' ? '…' : <Icon name="arrow" />}
+      </button>
+      {error && <p className="ft__err" role="alert">{error}</p>}
+    </form>
+  );
+}
+
+/**
+ * Editorial forest footer: a closing brand statement with a spinning shop badge, launch
+ * sign-up, a large-type navigation, care details, verified payment options, the companies
+ * behind the product and an oversized wordmark that sinks into the page edge.
+ */
 export function Footer() {
   return (
-    <footer className="footer theme-dark curve-top">
+    <footer className="ft theme-dark curve-top">
+      <div className="ft__bg" aria-hidden="true">
+        <span className="ft__blob ft__blob--1" />
+        <span className="ft__blob ft__blob--2" />
+        {['a', 'b', 'c'].map((k) => (
+          <svg key={k} className={`ft__leaf ft__leaf--${k}`} viewBox="0 0 100 100"><path d={LEAF} /><path d="M50 8C44 40 38 66 30 90" fill="none" /></svg>
+        ))}
+      </div>
+
       <div className="container">
-        <div className="footer__hero">
-          <p className="footer__motto" lang="hi-Latn">
-            Ek sachet. <em>Poora swaad.</em>
+        <div className="ft__statement">
+          <p className="ft__motto" lang="hi-Latn" data-reveal>
+            <span>Ek sachet.</span> <em>Poora swaad.</em>
           </p>
-          <Link to="/shop" className="btn btn--gold btn--lg"><span>Shop sachets</span><Icon name="arrow" className="icon--arrow" /></Link>
+          <Link to="/shop" className="ft__badge" aria-label="Shop sachets">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs><path id="ft-badge" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0" /></defs>
+              <text><textPath href="#ft-badge">{BADGE}</textPath></text>
+            </svg>
+            <span className="ft__badge-core"><Icon name="arrow" /></span>
+          </Link>
         </div>
 
-        <div className="footer__grid">
-          <div className="footer__brand">
+        <div className="ft__main">
+          <div className="ft__brand">
             <Logo tone="light" />
-            <p className="footer__tagline">{brand.tagline}.</p>
-            <p className="footer__desc">
-              Protein brought together with carefully selected ingredients — Indian botanicals and a probiotic — in one pre-measured sachet.
-            </p>
-            <ul className="footer__contact">
-              <li><Icon name="mail" /> <a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-              <li><Icon name="mail" /> <a href={`mailto:${contact.emailAlt}`}>{contact.emailAlt}</a></li>
-              <li><Icon name="pin" /> {contact.city}</li>
-            </ul>
+            <p className="ft__lede">Protein, Indian botanicals and a probiotic — in one pre-measured sachet.</p>
+            <div className="ft__news">
+              <p className="ft__k">Coffee &amp; vanilla are coming</p>
+              <FooterSignup />
+              <p className="ft__fine">Used only to tell you about the launch. <Link to={policies.privacy}>Privacy notice</Link>.</p>
+            </div>
           </div>
 
-          {cols.map((c) => (
-            <nav key={c.title} className="footer__col" aria-label={c.title}>
-              <h2 className="label">{c.title}</h2>
-              <ul>
-                {c.links.map((l) => (
-                  <li key={l.label}><Link to={l.to}>{l.label}</Link></li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <nav className="ft__nav" aria-label="Footer">
+            {NAV.map((g) => (
+              <div key={g.title} className="ft__group">
+                <h2 className="ft__k">{g.title}</h2>
+                <ul>
+                  {g.links.map((l) => (
+                    <li key={l.label}><Link to={l.to} className="ft__link"><span>{l.label}</span></Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+
+          <div className="ft__care">
+            <h2 className="ft__k">Write to us</h2>
+            <a className="ft__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+            <a className="ft__mail ft__mail--alt" href={`mailto:${contact.emailAlt}`}>{contact.emailAlt}</a>
+            <p className="ft__city"><Icon name="pin" /> {contact.city}</p>
+            <h2 className="ft__k ft__k--pay">Pay securely with Razorpay</h2>
+            <ul className="ft__pay" aria-label="Payment options">
+              {PAY.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          </div>
         </div>
 
-        <div className="footer__company">
+        <div className="ft__company">
           {[company.marketedBy, company.manufacturedBy].map((c) => (
             <div key={c.name}>
-              <p className="label">{c.title}</p>
-              <p className="footer__cname">{c.name}</p>
+              <p className="ft__k">{c.title}</p>
+              <p className="ft__cname">{c.name}</p>
               <p>{c.address}</p>
-              <p>FSSAI Lic. No. {c.fssai}</p>
+              <p>FSSAI Lic. No. <span className="tabular">{c.fssai}</span></p>
             </div>
           ))}
           <div>
-            <p className="label">Good to know</p>
+            <p className="ft__k">Good to know</p>
             <p>{allergen}</p>
             <p>{caution}</p>
           </div>
         </div>
 
-        <ul className="footer__trust" aria-label="Assurances">
-          {trust.map((t) => <li key={t}><Sprig /> {t}</li>)}
-        </ul>
-
-        <div className="footer__base">
-          <p>© {new Date().getFullYear()} Vedik Nutra (OPC) Pvt. Ltd. All rights reserved.</p>
-          <a href="#top" className="footer__top">Back to top ↑</a>
+        <div className="ft__base">
+          <p>© {new Date().getFullYear()} Vedik Nutra (OPC) Pvt. Ltd.</p>
+          <ul className="ft__legal">
+            {LEGAL.map((l) => <li key={l.label}><Link to={l.to} className="ft__link"><span>{l.label}</span></Link></li>)}
+          </ul>
+          <a href="#top" className="ft__top">Back to top <span aria-hidden="true">↑</span></a>
         </div>
       </div>
+
+      <p className="ft__giant" aria-hidden="true">VedikCare</p>
     </footer>
   );
 }

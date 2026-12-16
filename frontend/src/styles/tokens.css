@@ -17,6 +17,10 @@
   --sage-deep: #5e6a4d;
   --olive: #a4a47b;      /* muted olive */
 
+  --terra: #59321f;      /* cocoa CTA hover */
+  --terra-deep: #35190f; /* key CTA fill */
+  --terra-soft: #dcc08c;
+
   /* Signature gradients */
   --grad-ivory: linear-gradient(180deg, #fffdf8 0%, #fbf5ec 100%);
   --grad-champagne: radial-gradient(120% 90% at 50% 0%, #fffaf1 0%, #f6ead8 45%, #e9d5b5 100%);

@@ -8,8 +8,13 @@ const STICKER = 'EK SACHET • POORA SWAAD • EK SACHET • POORA SWAAD • ';
 const DUST = [
   [6, 64, 5, 11, 0], [14, 28, 3, 9, -2], [24, 80, 4, 12, -5], [33, 40, 3, 10, -1], [42, 86, 5, 13, -7],
   [58, 30, 3, 9, -3], [67, 78, 4, 11, -6], [76, 22, 5, 12, -4], [86, 60, 3, 10, -8], [94, 36, 4, 14, -9],
-  [50, 14, 3, 12, -2.5], [20, 52, 4, 10, -6.5],
+  [50, 14, 3, 12, -2.5], [20, 52, 4, 10, -6.5], [9, 12, 3, 13, -4], [72, 50, 3, 9, -1.5], [38, 18, 4, 11, -8.5],
+  [90, 84, 5, 12, -3.5], [3, 40, 3, 10, -5.5], [62, 92, 4, 13, -2],
 ];
+
+/** Botanical leaf silhouettes drifting at the edges: [class, rotation deg]. Decorative only. */
+const LEAVES = [['l1', -24], ['l2', 38], ['l3', 160], ['l4', -140]] as const;
+const LEAF = 'M50 4C22 26 10 58 26 92c4 8 10 4 12-2C50 62 60 34 50 4z';
 
 /** The real ingredients floating around the product. Depth drives pointer parallax. */
 const INGREDIENTS = [
@@ -72,10 +77,20 @@ export function Hero() {
     <section ref={ref} className="hero" aria-labelledby="hero-title">
       <div className="hero__bg" aria-hidden="true">
         <span className="hero__glow" />
+        <span className="hero__blob hero__blob--1" />
+        <span className="hero__blob hero__blob--2" />
+        <span className="hero__blob hero__blob--3" />
+        <span className="hero__spot" />
         <span className="hero__ring hero__ring--1" />
         <span className="hero__ring hero__ring--2" />
         <span className="hero__ring hero__ring--3" />
         <span className="hero__beam" />
+        {LEAVES.map(([c, r]) => (
+          <svg key={c} className={`hero__leaf hero__leaf--${c}`} viewBox="0 0 100 100" style={{ '--r': `${r}deg` } as React.CSSProperties}>
+            <path d={LEAF} />
+            <path d="M50 8C44 40 38 66 30 90" fill="none" />
+          </svg>
+        ))}
         <div className="dust">
           {DUST.map(([x, y, s, t, d], i) => (
             <i key={i} style={{ left: `${x}%`, top: `${y}%`, '--s': `${s}px`, '--t': `${t}s`, '--dl': `${d}s`, '--x': `${i % 2 ? 14 : -12}px` } as React.CSSProperties} />
@@ -96,14 +111,20 @@ export function Hero() {
         <div className="hero__side hero__side--l hero__in" style={{ '--i': 7 } as React.CSSProperties}>
           <p className="hero__lead">Indian botanicals, a probiotic and 24 g protein — sealed in one sachet.</p>
           <div className="hero__ctas">
-            <ButtonLink to="/shop" size="lg" arrow>Shop now</ButtonLink>
+            <ButtonLink to="/shop" size="lg" variant="terra" arrow>Shop now</ButtonLink>
             <ButtonLink to="/about" size="lg" variant="outline">Our story</ButtonLink>
           </div>
         </div>
 
         <div className="hero__art" aria-hidden="true">
+          <span className="hero__arch"><span /></span>
           <span className="hero__halo" />
-          <div className="hero__pedestal"><span /></div>
+          <div className="hero__pedestal">
+            <span className="hero__pbody" />
+            <span className="hero__ptop">
+              <img className="hero__reflect" src="/assets/product/sachet-front-420.webp" alt="" width={420} height={615} loading="lazy" />
+            </span>
+          </div>
           <div className="hero__glass">
             <picture className="float float--slow">
               <source type="image/avif" srcSet="/assets/hero/glass-shake.avif" />
@@ -126,13 +147,13 @@ export function Hero() {
           </div>
           {INGREDIENTS.map((g, n) => (
             <span key={g.img} className={`hero__ing hero__ing--${g.cls}`} data-name={g.name} style={{ '--depth': g.depth, '--n': n } as React.CSSProperties}>
-              <img src={`/assets/ingredients/${g.img}.webp`} alt="" width={180} height={180} />
+              <span className="hero__orb"><img src={`/assets/ingredients/${g.img}.webp`} alt="" width={180} height={180} /></span>
             </span>
           ))}
           <svg className="hero__sticker" viewBox="0 0 200 200">
             <defs><path id="sticker-path" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
             <circle cx="100" cy="100" r="98" fill="#24120D" />
-            <circle cx="100" cy="100" r="92" fill="none" stroke="#C49A58" strokeOpacity=".5" />
+            <circle cx="100" cy="100" r="92" fill="none" stroke="#C49A58" strokeOpacity=".55" />
             <text><textPath href="#sticker-path" startOffset="0">{STICKER}</textPath></text>
             <path transform="translate(76 72) scale(2)" d="M12 20V9M12 13c-3 0-5-2-5-5 3 0 5 2 5 5zM12 11c3 0 5-2 5-5-3 0-5 2-5 5z" fill="none" stroke="#C49A58" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -149,7 +170,7 @@ export function Hero() {
         <span>Discover</span>
         <span className="scroll-cue__line" aria-hidden="true" />
       </a>
-      <p className="sr-only">VedikCare chocolate protein sachet on a gold-rimmed pedestal beside a glass of chocolate shake, surrounded by moringa, monk fruit, pumpkin seed, pea and fenugreek.</p>
+      <p className="sr-only">VedikCare chocolate protein sachet on a champagne-rimmed pedestal beside a glass of chocolate shake, in a champagne-lit arch, surrounded by moringa, monk fruit, pumpkin seed, pea and fenugreek.</p>
     </section>
   );
 }

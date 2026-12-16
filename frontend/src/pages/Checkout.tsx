@@ -190,7 +190,7 @@ export default function Checkout() {
       image: `${window.location.origin}${assets.logoMark}`,
       prefill: { name: body.name.trim(), email: body.email.trim(), contact: `+91${normalizeMobile(body.mobile)}` },
       notes: { order_no: order.orderNo },
-      theme: { color: '#2B160F' },
+      theme: { color: '#24120d' },
       retry: { enabled: true },
       handler: (r: RazorpayResponse) => void verify(r),
       modal: {

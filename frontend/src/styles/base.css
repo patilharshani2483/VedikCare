@@ -126,6 +126,9 @@ table { border-collapse: collapse; }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: 0.5; pointer-events: none; }
 
 .btn--gold { --btn-bg: var(--gold); --btn-fg: var(--espresso); --btn-bd: var(--gold); --btn-hover: var(--gold-soft); }
+.btn--terra { --btn-bg: var(--terra-deep); --btn-fg: var(--ivory); --btn-bd: var(--terra-deep); --btn-hover: var(--terra); }
+.btn--outline-light { --btn-bg: transparent; --btn-fg: var(--on-dark); --btn-bd: rgba(246, 236, 220, 0.32); --btn-hover: var(--ivory); }
+.btn--outline-light:hover { color: var(--espresso); border-color: var(--ivory); }
 .btn--outline { --btn-bg: transparent; --btn-fg: var(--text); --btn-bd: var(--line-strong); --btn-hover: var(--espresso); }
 .btn--outline:hover { color: var(--ivory); border-color: var(--espresso); }
 .btn--light { --btn-bg: var(--ivory); --btn-fg: var(--espresso); --btn-bd: var(--ivory); --btn-hover: var(--cream); }

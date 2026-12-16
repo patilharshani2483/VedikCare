@@ -4,7 +4,7 @@ import { Sprig } from '../ui/Icon';
 export function PhilosophyStrip() {
   const row = [...marquee, ...marquee];
   return (
-    <section className="philo theme-dark" aria-labelledby="philo-title">
+    <section className="philo" aria-labelledby="philo-title">
       <div className="container philo__head">
         <h2 id="philo-title" className="philo__quote" data-reveal>
           Not just protein. <em>Nutrition with a purpose.</em>

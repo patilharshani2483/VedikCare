@@ -1,162 +1,214 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { howTo } from '../../content/site';
-import { SectionHead } from '../ui/SectionHead';
+import { Icon } from '../ui/Icon';
 
 interface FrameMeta {
   count: number;
   files: string[];
-  frameSize: { w: number; h: number };
   liquidSurfaceY_fractionOfFrame: number[];
   pourStreamX_fractionOfFrame: number;
 }
 
-const STEP_AT = [0, 0.42, 0.74]; // scroll progress where each step begins
+const DURATION = 8000; // ms for one pass (the frames are every 5th frame of a 24 fps clip)
+const HOLD = 1600; // ms resting on the finished shake before the loop restarts
 const STREAM_END = 28; // last frame with powder still pouring (per the frame metadata)
+const CHAPTERS = [0, 0.3, 0.7]; // where Pour / Shake / Enjoy begin (fraction of the film)
 
 /**
- * Scroll-scrubbed preparation sequence built from the brand's 46 real frames of powder
- * meeting milk. The frames have the stream above the surface removed; per their notes,
- * the stream is drawn in code from the sachet opening down to the measured liquid surface.
+ * "Make your shake" film. The brand's 46 real frames of powder meeting milk are played as a
+ * looping film on a canvas, cross-fading between frames for smooth real-time motion. It plays
+ * only while on screen, never under reduced motion unless asked, and has play/pause, a scrubber
+ * and chapter markers. Before the frames arrive the first frame's still is shown as a poster.
  */
 export function HowToUse() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [progress, setProgress] = useState(0);
-  const [frame, setFrame] = useState(0);
-  const [meta, setMeta] = useState<FrameMeta | null>(null);
-  const [still, setStill] = useState(false);
   const images = useRef<HTMLImageElement[]>([]);
+  const t = useRef(0); // 0..1 position in the film
+  const [meta, setMeta] = useState<FrameMeta | null>(null);
+  const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [pos, setPos] = useState(0);
+  const userPaused = useRef(false);
+  const visible = useRef(false);
 
-  // Load frame metadata + frames only when the section approaches.
+  // Load metadata + frames as the section approaches.
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setStill(reduce);
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
       fetch('/assets/howto/frames.json')
         .then((r) => r.json())
         .then((m: FrameMeta) => {
-          const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-          const sparse = conn?.saveData || window.innerWidth < 600;
-          images.current = m.files.map((src, i) => {
+          let loaded = 0;
+          images.current = m.files.map((src) => {
             const img = new Image();
             img.decoding = 'async';
-            if (reduce && i !== m.count - 1) return img;
-            if (sparse && i % 2 === 1 && i !== m.count - 1) return img; // every other frame on small/saving devices
+            const done = () => { loaded += 1; if (loaded === m.count) setReady(true); };
+            img.onload = done;
+            img.onerror = done;
             img.src = src;
-            img.onload = () => i === 0 && setFrame((f) => f);
             return img;
           });
           setMeta(m);
         })
-        .catch(() => setStill(true));
-    }, { rootMargin: '150% 0px' });
+        .catch(() => { /* poster stays */ });
+    }, { rootMargin: '120% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Scroll → progress.
-  useEffect(() => {
-    if (still) return;
-    const el = sectionRef.current;
-    if (!el) return;
-    let raf = 0;
-    const on = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        const total = r.height - window.innerHeight;
-        const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-        setProgress(p);
-      });
-    };
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', on);
-      window.removeEventListener('resize', on);
-    };
-  }, [still]);
-
-  // Progress → frame (the pour occupies the first 80% of the scroll).
-  useEffect(() => {
-    if (!meta) return;
-    setFrame(still ? meta.count - 1 : Math.min(meta.count - 1, Math.round((progress / 0.82) * (meta.count - 1))));
-  }, [progress, meta, still]);
-
-  // Draw the nearest loaded frame.
-  useEffect(() => {
+  const draw = useCallback((p: number) => {
     const c = canvasRef.current;
-    if (!c || !meta) return;
+    const m = meta;
+    if (!c || !m) return;
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    let i = frame;
-    while (i > 0 && !(images.current[i]?.complete && images.current[i].naturalWidth)) i--;
-    const img = images.current[i];
-    const draw = () => {
-      if (!img?.naturalWidth) return;
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-    };
-    if (img?.complete) draw();
-    else img?.addEventListener('load', draw, { once: true });
-  }, [frame, meta]);
+    const f = p * (m.count - 1);
+    const a = Math.floor(f);
+    const b = Math.min(m.count - 1, a + 1);
+    const A = images.current[a];
+    const B = images.current[b];
+    if (!A?.naturalWidth) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(A, 0, 0, c.width, c.height);
+    if (B?.naturalWidth && b !== a) {
+      ctx.globalAlpha = f - a;
+      ctx.drawImage(B, 0, 0, c.width, c.height);
+      ctx.globalAlpha = 1;
+    }
+  }, [meta]);
 
-  const step = still ? 2 : STEP_AT.filter((s) => progress >= s).length - 1;
-  const pouring = !still && meta && frame >= 1 && frame <= STREAM_END;
+  // Draw whenever frames become ready.
+  useEffect(() => { if (ready) draw(t.current); }, [ready, draw]);
+
+  // Autoplay while on screen (not under reduced motion); pause when off screen.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !ready) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { t.current = 1; setPos(1); draw(1); }
+    const io = new IntersectionObserver(([e]) => {
+      visible.current = e.intersectionRatio > 0.35;
+      if (!visible.current) setPlaying(false);
+      else if (!reduce && !userPaused.current) setPlaying(true);
+    }, { threshold: [0, 0.35, 0.6] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ready, draw]);
+
+  // Playback loop.
+  useEffect(() => {
+    if (!playing || !ready) return;
+    let raf = 0;
+    let last = performance.now();
+    let hold = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      if (t.current >= 1) {
+        hold += dt;
+        if (hold >= HOLD) { hold = 0; t.current = 0; }
+      } else {
+        t.current = Math.min(1, t.current + dt / DURATION);
+      }
+      draw(t.current);
+      setPos(t.current);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, ready, draw]);
+
+  const toggle = () => {
+    if (!ready) return;
+    userPaused.current = playing;
+    if (!playing && t.current >= 1) t.current = 0;
+    setPlaying(!playing);
+  };
+  const seek = (p: number) => {
+    t.current = Math.min(1, Math.max(0, p));
+    setPos(t.current);
+    draw(t.current);
+  };
+
+  const frame = meta ? Math.round(pos * (meta.count - 1)) : 0;
+  const step = CHAPTERS.filter((c) => pos >= c).length - 1;
+  const pouring = ready && frame >= 1 && frame <= STREAM_END;
   const surface = meta?.liquidSurfaceY_fractionOfFrame[frame] ?? 0.32;
-  const sachetIn = still ? 0 : Math.min(1, progress / 0.06) * (frame <= STREAM_END + 3 ? 1 : 0);
+  const sachetIn = ready && frame <= STREAM_END + 3 ? Math.min(1, pos / 0.05) : 0;
 
   return (
-    <section ref={sectionRef} className={`howto theme-stage${still ? ' is-still' : ''}`} id="how-to-use" aria-labelledby="howto-title">
-      <div className="howto__sticky">
-        <div className="container howto__grid">
-          <div className="howto__copy">
-            <SectionHead id="howto-title" eyebrow="How to use" title="Make your shake." />
-            <ol className="howto__steps">
-              {howTo.steps.map((s, i) => (
-                <li key={s.num} className={i === step ? 'is-active' : i < step ? 'is-done' : ''} aria-current={i === step ? 'step' : undefined}>
-                  <span className="howto__num tabular">{s.num}</span>
-                  <div>
-                    <p className="howto__title">{s.title}</p>
-                    <p className="howto__text">{s.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="howto__bar" aria-hidden="true"><span style={{ transform: `scaleX(${still ? 1 : progress})` }} /></div>
+    <section ref={sectionRef} className="film theme-dark" id="how-to-use" aria-labelledby="howto-title">
+      <div className="container film__layout">
+
+        <div className="film__frame" data-reveal="wipe">
+        <div className="film__screen">
+          <div className="film__set" aria-hidden="true">
+            <span className="film__light" />
+            <div className="film__stage">
+              <div className="film__sachet" style={{ opacity: sachetIn, transform: `translate(-50%, ${(1 - sachetIn) * -30}px) rotate(${-148 + sachetIn * 8}deg)` }}>
+                <img src="/assets/product/sachet-torn-body.webp" alt="" width={620} height={908} loading="lazy" />
+              </div>
+              <div className="film__glass">
+                <span
+                  className={`film__stream${pouring ? ' is-on' : ''}`}
+                  style={{ left: `${(meta?.pourStreamX_fractionOfFrame ?? 0.6) * 100}%`, height: `calc(${surface * 100}% + var(--gap))` }}
+                />
+                <canvas ref={canvasRef} width={416} height={915} className="film__canvas" />
+                {!ready && <img className="film__poster" src="/assets/howto/frames/how_00.webp" alt="" width={416} height={915} loading="lazy" />}
+              </div>
+            </div>
+            <span className="film__vignette" />
           </div>
 
-          <div className="howto__visual" aria-hidden="true">
-            <div className="howto__sachet" style={{ opacity: sachetIn, transform: `translate(-50%, ${(1 - sachetIn) * -30}px) rotate(${-148 + sachetIn * 8}deg)` }}>
-              <img src="/assets/product/sachet-torn-body.webp" alt="" width={620} height={908} loading="lazy" />
-            </div>
-            <div className="howto__glasswrap">
-              <span
-                className={`howto__stream${pouring ? ' is-on' : ''}`}
-                style={{ left: `${(meta?.pourStreamX_fractionOfFrame ?? 0.6) * 100}%`, height: `calc(${surface * 100}% + var(--sachet-gap))` }}
+
+          <div className="film__bar">
+            <button type="button" className="film__play" onClick={toggle} aria-label={playing ? 'Pause the film' : 'Play the film'} disabled={!ready}>
+              <Icon name={playing ? 'pause' : 'play'} />
+            </button>
+            <div className="film__track">
+              <input
+                type="range" min={0} max={1000} value={Math.round(pos * 1000)}
+                onChange={(e) => { userPaused.current = true; setPlaying(false); seek(+e.target.value / 1000); }}
+                aria-label="Film position" disabled={!ready}
+                style={{ '--p': `${pos * 100}%` } as React.CSSProperties}
               />
-              <canvas ref={canvasRef} width={416} height={915} className="howto__canvas" />
-              {!meta && <img className="howto__poster" src="/assets/hero/glass-milk.webp" alt="" width={416} height={915} loading="lazy" />}
+              {CHAPTERS.map((c, i) => <span key={c} className="film__tick" style={{ left: `${c * 100}%` }} data-on={step >= i} />)}
             </div>
-            <p className="howto__suggest">Serving suggestion</p>
+            <span className="film__time tabular" aria-hidden="true">0:{String(Math.round(pos * DURATION / 1000)).padStart(2, '0')}</span>
           </div>
+        </div>
+        </div>
 
-          <div className="howto__side">
-            <dl className="howto__pills">
+        <div className="film__copy">
+        <div className="film__head" data-reveal>
+          <p className="label label--rule">How to use</p>
+          <h2 id="howto-title" className="h2">Make your <em>shake.</em></h2>
+        </div>
+        <ol className="film__steps">
+          {howTo.steps.map((s, i) => (
+            <li key={s.num} className={i === step ? 'is-active' : ''} aria-current={i === step ? 'step' : undefined}>
+              <button type="button" onClick={() => { if (ready) { userPaused.current = true; setPlaying(false); seek(CHAPTERS[i] + 0.001); } }} disabled={!ready} aria-label={`Show step ${s.num}: ${s.title}`}>
+                <span className="film__num tabular">{s.num}</span>
+              </button>
+              <div>
+                <p className="film__title">{s.title}</p>
+                <p className="film__text">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <dl className="film__chips">
               <div><dt>Protein</dt><dd className="tabular">24g</dd></div>
               <div><dt>Added sugar</dt><dd className="tabular">0g</dd></div>
               <div><dt>Kcal / serve</dt><dd className="tabular">138</dd></div>
             </dl>
-            <p className="howto__who">{howTo.who} 200 ml water or milk per sachet.</p>
-          </div>
+        <p className="film__who">{howTo.who} 200 ml water or milk per sachet. <span>Serving suggestion.</span></p>
         </div>
-        {!still && <p className="howto__hint" style={{ opacity: progress > 0.04 ? 0 : 1 }}>Scroll to make your shake ↓</p>}
       </div>
     </section>
   );

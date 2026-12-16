@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from './Icon';
 
-type Variant = 'primary' | 'gold' | 'outline' | 'light' | 'ghost-light';
+type Variant = 'primary' | 'gold' | 'outline' | 'light' | 'ghost-light' | 'terra' | 'outline-light';
 type Size = 'sm' | 'md' | 'lg';
 
 interface Common {

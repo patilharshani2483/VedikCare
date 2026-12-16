@@ -68,6 +68,7 @@ export function Layout({ chrome = true, children }: { chrome?: boolean; children
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
+      <div className="scroll-progress" aria-hidden="true" />
       <div id="top" />
       <ScrollManager />
       {chrome && <AnnouncementBar />}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ApiError, postJson } from '../../lib/api';
+import { ApiError } from '../../lib/api';
+import { sendLaunchSignup, validEmail } from '../../lib/launchSignup';
 import { policies } from '../../content/site';
 import { Button } from '../ui/Button';
 import { TextField } from '../ui/Field';
@@ -26,21 +27,13 @@ export function Newsletter() {
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (name.trim().length < 2) errs.name = 'Please enter your name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = 'Please enter a valid email address.';
+    if (!validEmail(email)) errs.email = 'Please enter a valid email address.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setState('sending');
     setError(null);
     try {
-      await postJson('/api/contact', {
-        name: name.trim(),
-        email: email.trim(),
-        mobile: '',
-        topic: 'Something else',
-        orderNo: '',
-        message: 'Launch updates: please email me when the new VedikCare flavours (coffee and vanilla) are available.',
-        website,
-      });
+      await sendLaunchSignup(name, email, website);
       setState('sent');
     } catch (err) {
       setState('idle');

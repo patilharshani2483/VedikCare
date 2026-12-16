@@ -4,6 +4,21 @@
 .page-head__grid { display: grid; gap: 3rem; align-items: center; position: relative; z-index: 1; }
 .page-head__grid.has-aside { grid-template-columns: 1.1fr 0.9fr; }
 .page-head__title { color: var(--espresso); }
+.page-head__deco { position: absolute; top: 0; bottom: 0; right: 0; width: min(46vw, 640px); pointer-events: none; }
+.page-head__blob { position: absolute; right: 8%; top: 10%; width: 78%; aspect-ratio: 1; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; background: radial-gradient(closest-side, rgba(196, 154, 88, 0.42), rgba(233, 213, 181, 0.12) 60%, transparent); animation: morph 20s ease-in-out infinite alternate; }
+.page-head__arch { position: absolute; right: 22%; bottom: 0; width: 34%; height: 82%; border-radius: 999px 999px 0 0; background: linear-gradient(180deg, rgba(53, 25, 15, 0.9), rgba(43, 22, 15, 1)); box-shadow: 0 40px 80px -30px rgba(43, 22, 15, 0.5); animation: archUp 1.4s var(--ease-out) both 0.3s; }
+.page-head__arch span { position: absolute; inset: 7% 9% 0; border-radius: inherit; border: 1px solid rgba(196, 154, 88, 0.45); border-bottom: 0; }
+.page-head__arch::after { content: ''; position: absolute; left: 37%; top: 38%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f1dcae, #c49a58 55%, #8a6631); box-shadow: 0 0 60px 10px rgba(196, 154, 88, 0.35); animation: float 7s ease-in-out infinite; }
+@keyframes archUp { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.page-head__ring { position: absolute; right: 6%; top: 14%; width: 62%; aspect-ratio: 1; border-radius: 50%; border: 1px dashed rgba(138, 102, 49, 0.3); animation: spin 90s linear infinite; }
+.page-head__leaf { position: absolute; width: 18%; fill: rgba(196, 154, 88, 0.5); stroke: rgba(138, 102, 49, 0.6); stroke-width: 0.8; }
+.page-head__leaf path { animation: sway 8s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.page-head__leaf--a { right: 52%; bottom: 4%; rotate: -38deg; }
+.page-head__leaf--b { right: 10%; bottom: 10%; width: 14%; rotate: 46deg; }
+.page-head__leaf--c { right: 18%; top: 12%; width: 11%; rotate: 150deg; opacity: 0.7; }
+.page-head:has(.page-head__deco)::after { display: none; }
+@media (max-width: 900px) { .page-head__deco { width: 60vw; opacity: 0.45; right: -14vw; } }
+@media (prefers-reduced-motion: reduce) { .page-head__blob, .page-head__arch, .page-head__arch::after, .page-head__ring, .page-head__leaf path { animation: none; } }
 .page-head__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 @media (max-width: 900px) { .page-head__grid.has-aside { grid-template-columns: 1fr; } }
 
