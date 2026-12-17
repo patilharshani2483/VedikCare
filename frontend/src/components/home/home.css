@@ -1104,3 +1104,41 @@
 @media (min-width: 701px) and (max-width: 1000px) {
   .hero__grid { --art: min(460px, 62vw, calc((100svh - 470px) * 1.08)); }
 }
+
+/* =====================================================================
+   Re-composed (not shrunk) so each fits one screen on desktop:
+   - Sachet advantage: the heading moves into the bento's empty top-left cell.
+   - What's inside: heading sits above the list on the right; list in two
+     columns; the selected ingredient's text shows inside the plate.
+   Type, cards and imagery keep their original sizes.
+   ===================================================================== */
+.diff__headcell { grid-column: 1 / -1; }
+.ingr__ctext { display: none; }
+
+@media (min-width: 1001px) {
+  .home3d .diff.section { padding-block: clamp(2.5rem, 7vh, 5rem); }
+  .home3d .ingr.section { padding-block: clamp(2.25rem, 5.6vh, 4.5rem); }
+
+  .diff__grid { margin-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-rows: auto; }
+  .diff__headcell { grid-column: 1 / span 2; grid-row: 1; align-self: center; padding-right: 1.5rem; }
+  .diff__headcell .shead { margin: 0; }
+  .diff__card { min-height: 220px; }
+  .diff__card--hero { grid-column: 1 / span 2; grid-row: 2; }
+  .diff__card--0 { grid-column: 3; grid-row: 1; }
+  .diff__card--1 { grid-column: 4; grid-row: 1; }
+  .diff__card--2 { grid-column: 3; grid-row: 2; }
+  .diff__card--3 { grid-column: 4; grid-row: 2; }
+  .diff__art { padding: 2.4rem 1rem 1.4rem; }
+  .diff__art picture img { width: auto; height: clamp(220px, 36vh, 300px); }
+
+  .ingr > .container { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); grid-template-areas: "plate head" "plate list"; grid-template-rows: auto 1fr; column-gap: clamp(2rem, 4vw, 4.5rem); row-gap: 0.85rem; }
+  .ingr > .container > .shead { grid-area: head; margin: 0; }
+  .ingr__layout { display: contents; }
+  .ingr__plate { grid-area: plate; align-self: center; justify-self: center; position: relative; top: auto; width: min(100%, calc(100svh - 6.5rem)); }
+  .ingr__index { grid-area: list; }
+  .ingr__list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(5, auto); column-gap: 2rem; }
+  .ingr__row { grid-template-columns: 2.2rem minmax(0, 1fr) 18px; }
+  .ingr__group, .ingr__detail { display: none; }
+  .ingr__ctext { display: block; max-width: 30ch; margin: 0.45rem auto 0; font-size: 0.92rem; line-height: 1.5; color: var(--text-2); }
+  .ingr__foot { margin-top: 0.6rem; }
+}

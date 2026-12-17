@@ -48,6 +48,7 @@ export function IngredientStory({ headingLevel = 'h2' }: { headingLevel?: 'h2' |
             <div className="ingr__caption" key={`c-${ing.id}`}>
               <p className="label">{ing.group}</p>
               <p className="ingr__name">{ing.name}</p>
+              <p className="ingr__ctext">{ing.text}</p>
             </div>
           </div>
 

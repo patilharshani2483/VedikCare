@@ -7,8 +7,10 @@ export function Differentiators() {
   return (
     <section className="section diff" aria-labelledby="diff-title">
       <div className="container">
-        <SectionHead id="diff-title" eyebrow="The sachet advantage" title="One sachet. One serving." accent="Total convenience." />
         <div className="diff__grid" data-stagger>
+          <div className="diff__headcell">
+            <SectionHead id="diff-title" eyebrow="The sachet advantage" title="One sachet. One serving." accent="Total convenience." />
+          </div>
           <article className="diff__card diff__card--hero lift">
             <div className="diff__art" aria-hidden="true">
               <picture>
