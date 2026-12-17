@@ -36,5 +36,5 @@ export default defineConfig({
       },
     },
   },
-  ssr: { noExternal: ['@fontsource/cormorant-garamond', '@fontsource-variable/manrope'] },
+  ssr: { noExternal: [/@fontsource/] },
 });

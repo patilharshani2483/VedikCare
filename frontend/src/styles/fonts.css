@@ -1,5 +1,7 @@
 /* Self-hosted fonts (no third-party font requests), one variable file each.
-   Fraunces: a soft, characterful display serif for headings. Outfit: a clean geometric sans for text. */
-@import '@fontsource-variable/fraunces/wght.css';
-@import '@fontsource-variable/fraunces/wght-italic.css';
-@import '@fontsource-variable/outfit/index.css';
+   Bodoni Moda: a high-contrast luxury serif with optical sizing (hairlines stay crisp at
+   small sizes, dramatic at display sizes). Jost: a clean geometric sans for text. */
+@import '@fontsource-variable/bodoni-moda/opsz.css';
+@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+@import '@fontsource-variable/jost/wght.css';
+@import '@fontsource-variable/jost/wght-italic.css';

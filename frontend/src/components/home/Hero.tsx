@@ -5,6 +5,17 @@ import { formatINR } from '../../lib/money';
 import { ButtonLink } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { CountUp } from '../ui/CountUp';
+import { GoldField } from './GoldField';
+
+/** Orbit beads: angle around the ring. */
+const BEADS = [0, 130, 235];
+const Orbit = ({ side }: { side: 'back' | 'front' }) => (
+  <span className={`hero__orbit hero__orbit--${side}`}>
+    <span className="hero__orbit-plane">
+      <span className="hero__orbit-spin">{BEADS.map((a) => <i key={a} style={{ '--a': `${a}deg` } as React.CSSProperties} />)}</span>
+    </span>
+  </span>
+);
 
 const STICKER = 'EK SACHET • POORA SWAAD • EK SACHET • POORA SWAAD • ';
 
@@ -90,6 +101,7 @@ export function Hero() {
         <span className="hero__ring hero__ring--2" />
         <span className="hero__ring hero__ring--3" />
         <span className="hero__beam" />
+        <GoldField />
         {LEAVES.map(([c, r]) => (
           <svg key={c} className={`hero__leaf hero__leaf--${c}`} viewBox="0 0 100 100" style={{ '--r': `${r}deg` } as React.CSSProperties}>
             <path d={LEAF} />
@@ -127,6 +139,8 @@ export function Hero() {
         <div className="hero__art" aria-hidden="true">
           <span className="hero__arch"><span /></span>
           <span className="hero__halo" />
+          <Orbit side="back" />
+          <Orbit side="front" />
           <div className="hero__pedestal">
             <span className="hero__pbody" />
             <span className="hero__ptop">

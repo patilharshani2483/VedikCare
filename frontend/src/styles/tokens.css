@@ -52,8 +52,8 @@
   --error-bg: #f7e1dc;
 
   /* Type */
-  --font-serif: 'Fraunces Variable', 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'Outfit Variable', 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Bodoni Moda Variable', 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-sans: 'Jost Variable', 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --fs-display: clamp(2.5rem, 1.4rem + 4.4vw, 5.8rem);
   --fs-h1: clamp(2.2rem, 1.4rem + 3.1vw, 4.4rem);

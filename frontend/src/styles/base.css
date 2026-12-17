@@ -64,7 +64,7 @@ table { border-collapse: collapse; }
   line-height: var(--lh-heading);
   text-wrap: balance;
 }
-.display { font-size: var(--fs-display); line-height: 1; letter-spacing: -0.03em; font-weight: 450; }
+.display { font-size: var(--fs-display); line-height: 1.02; letter-spacing: -0.02em; font-weight: 500; }
 .h1 { font-size: var(--fs-h1); line-height: var(--lh-tight); letter-spacing: -0.02em; }
 .h2 { font-size: var(--fs-h2); }
 .h3 { font-size: var(--fs-h3); line-height: 1.15; }
@@ -220,6 +220,6 @@ table { border-collapse: collapse; }
 .notice--ok { background: var(--ok-bg); color: var(--ok); }
 .notice--info { background: var(--surface-3); color: var(--text); }
 
-/* Fraunces tuning: slightly lighter, tighter headings; italics a touch softer */
-h1, h2, h3, .h1, .h2, .h3 { font-weight: 450; letter-spacing: -0.02em; font-optical-sizing: auto; }
-.display em, .h1 em, .h2 em, .h3 em, h1 em, h2 em { font-weight: 350; }
+/* Bodoni Moda tuning: medium-weight headings with optical sizing; italics carry the flourish */
+h1, h2, h3, .h1, .h2, .h3 { font-weight: 500; letter-spacing: -0.015em; font-optical-sizing: auto; }
+.display em, .h1 em, .h2 em, .h3 em, h1 em, h2 em { font-weight: 400; letter-spacing: -0.01em; }

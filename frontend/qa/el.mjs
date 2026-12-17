@@ -8,7 +8,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('requestfailed', (r) => errors.push('FAILED ' + r.url()));
-await page.goto(url, { waitUntil: 'networkidle' });
+await page.goto(url, { waitUntil: 'load' });
 await page.evaluate(([s, off]) => { const el = document.querySelector(s); window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - off, behavior: "instant" }); }, [sel, +(process.env.OFF ?? 80)]);
 await page.waitForTimeout(+wait);
 await page.screenshot({ path: out });
