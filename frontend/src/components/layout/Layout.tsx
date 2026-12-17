@@ -4,6 +4,7 @@ import { useMagnetic, useParallax } from '../../hooks/useMotion';
 import { useRevealObserver } from '../../hooks/useReveal';
 import { applyCartDeepLink, useCart } from '../../lib/cart';
 import { CartDrawer } from '../cart/CartDrawer';
+import { QuickView } from '../product/QuickView';
 import { AnnouncementBar } from './AnnouncementBar';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -78,6 +79,7 @@ export function Layout({ chrome = true, children }: { chrome?: boolean; children
       </main>
       {chrome && <Footer />}
       <CartDrawer />
+      <QuickView />
       <MobileMenu />
       <SearchDialog />
     </>

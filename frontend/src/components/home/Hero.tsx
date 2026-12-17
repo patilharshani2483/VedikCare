@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
+import { PRICE } from '../../content/site';
+import { useQuickAdd } from '../../hooks/useQuickAdd';
+import { formatINR } from '../../lib/money';
 import { ButtonLink } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 import { CountUp } from '../ui/CountUp';
 
 const STICKER = 'EK SACHET • POORA SWAAD • EK SACHET • POORA SWAAD • ';
@@ -33,6 +37,7 @@ const INGREDIENTS = [
  */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
+  const { addQty, added } = useQuickAdd();
 
   useEffect(() => {
     const el = ref.current;
@@ -110,9 +115,12 @@ export function Hero() {
 
         <div className="hero__side hero__side--l hero__in" style={{ '--i': 7 } as React.CSSProperties}>
           <p className="hero__lead">Indian botanicals, a probiotic and 24 g protein — sealed in one sachet.</p>
+          <p className="hero__price"><span className="tabular">{formatINR(PRICE.unitPaise)}</span> <s className="tabular">{formatINR(PRICE.mrpPaise, true)}</s> <span className="badge badge--gold">{PRICE.discountPercent}% off</span> <small>Box of 28 sachets</small></p>
           <div className="hero__ctas">
-            <ButtonLink to="/shop" size="lg" variant="terra" arrow>Shop now</ButtonLink>
-            <ButtonLink to="/about" size="lg" variant="outline">Our story</ButtonLink>
+            <button type="button" className={`btn btn--terra btn--lg hero__add${added ? ' is-added' : ''}`} onClick={() => addQty(1)}>
+              <Icon name={added ? 'check' : 'cart'} /><span>{added ? 'Added to bag' : 'Add to cart'}</span>
+            </button>
+            <ButtonLink to="/#shop-now" size="lg" variant="outline" arrow>All flavours</ButtonLink>
           </div>
         </div>
 
@@ -152,7 +160,7 @@ export function Hero() {
           ))}
           <svg className="hero__sticker" viewBox="0 0 200 200">
             <defs><path id="sticker-path" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" /></defs>
-            <circle cx="100" cy="100" r="98" fill="#24120D" />
+            <circle cx="100" cy="100" r="98" fill="#2b160f" />
             <circle cx="100" cy="100" r="92" fill="none" stroke="#C49A58" strokeOpacity=".55" />
             <text><textPath href="#sticker-path" startOffset="0">{STICKER}</textPath></text>
             <path transform="translate(76 72) scale(2)" d="M12 20V9M12 13c-3 0-5-2-5-5 3 0 5 2 5 5zM12 11c3 0 5-2 5-5-3 0-5 2-5 5z" fill="none" stroke="#C49A58" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />

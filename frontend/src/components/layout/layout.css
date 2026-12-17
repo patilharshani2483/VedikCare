@@ -18,7 +18,7 @@
 .announce__close .icon { width: 16px; height: 16px; }
 
 /* ---------------------------------------------------------------- header */
-.header { position: sticky; top: 0; z-index: 50; transition: background var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out), border-color var(--t-med); border-bottom: 1px solid transparent; }
+.header { position: relative; z-index: 50; transition: background var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out), border-color var(--t-med); border-bottom: 1px solid transparent; }
 .header.is-solid { background: rgba(255, 253, 248, 0.86); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-bottom-color: var(--line); }
 .header.has-mega { background: var(--ivory); }
 .header__bar { height: var(--header-h); display: flex; align-items: center; gap: 1.5rem; }
@@ -183,7 +183,7 @@
 /* ---------------------------------------------------------------- footer */
 /* Editorial forest footer: statement → brand + sign-up / large-type nav / care → companies
    → base → an oversized wordmark sinking into the page edge. */
-.ft { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(4.5rem, 3rem + 5vw, 8rem); background: radial-gradient(110% 80% at 80% 0%, #4a2616 0%, #35190f 40%, #24120d 75%, #1c0e09 100%); }
+.ft { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(4.5rem, 3rem + 5vw, 8rem); background: radial-gradient(110% 80% at 80% 0%, #4a2616 0%, #442014 40%, #2b160f 75%, #1c0e09 100%); }
 .ft__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .ft__blob { position: absolute; border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; animation: morph 24s ease-in-out infinite alternate, drift 34s ease-in-out infinite alternate; }
 .ft__blob--1 { right: -10%; top: -12%; width: 50vw; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(196, 154, 88, 0.16), transparent); }
@@ -202,9 +202,9 @@
 .ft__badge { position: relative; flex: none; width: clamp(120px, 13vw, 176px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--ivory); text-decoration: none; }
 .ft__badge > svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
 .ft__badge text { font-family: var(--font-sans); font-size: 14px; font-weight: 700; letter-spacing: 3.4px; fill: var(--champagne); }
-.ft__badge-core { width: 46%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--terra-deep); transition: transform 0.5s var(--ease-spring), background var(--t-fast); box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.5); }
-.ft__badge-core .icon { width: 26px; height: 26px; color: var(--ivory); transition: transform 0.5s var(--ease-out); }
-.ft__badge:hover .ft__badge-core { transform: scale(1.12); background: var(--terra); }
+.ft__badge-core { width: 46%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--grad-gold); background-size: 220% 100%; animation: goldSheen 6s linear infinite; transition: transform 0.5s var(--ease-spring), background var(--t-fast); box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.5); }
+.ft__badge-core .icon { width: 26px; height: 26px; color: var(--espresso); transition: transform 0.5s var(--ease-out); }
+.ft__badge:hover .ft__badge-core { transform: scale(1.12); background: var(--champagne); }
 .ft__badge:hover .ft__badge-core .icon { transform: rotate(-45deg); }
 .ft__badge:hover > svg { animation-duration: 6s; }
 
@@ -260,7 +260,6 @@
 .ft__top:hover span { transform: translateY(-4px); }
 
 /* Oversized wordmark sinking into the page edge */
-.ft__giant { font-family: var(--font-serif); font-size: clamp(5rem, 1rem + 19vw, 22rem); line-height: 0.74; letter-spacing: -0.045em; text-align: center; white-space: nowrap; margin-top: 1rem; padding-bottom: calc(env(safe-area-inset-bottom)); color: transparent; background: linear-gradient(180deg, rgba(231, 217, 184, 0.55), rgba(196, 154, 88, 0.06) 80%); -webkit-background-clip: text; background-clip: text; user-select: none; pointer-events: none; height: 0.72em; overflow: hidden; }
 
 @media (max-width: 1100px) {
   .ft__main { grid-template-columns: 1fr 1fr; }
@@ -293,3 +292,29 @@ main:focus { outline: none; }
 .header--over .icon-btn:hover { background: rgba(246, 236, 220, 0.1); }
 .header--over .header__cta { --btn-bg: var(--champagne); --btn-fg: var(--espresso); --btn-bd: var(--champagne); --btn-hover: var(--gold-soft); }
 .header--over :focus-visible { outline-color: var(--gold-soft); }
+
+/* Founder question: the brand story in one line */
+.ft__story { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.5rem; align-items: start; margin: 0; padding-block: clamp(2.2rem, 1.8rem + 2vw, 3.5rem); border-bottom: 1px solid var(--line-dark); }
+.ft__story-mark { font-family: var(--font-serif); font-size: clamp(5rem, 4rem + 4vw, 9rem); line-height: 0.7; color: var(--gold); opacity: 0.7; }
+.ft__story blockquote { font-family: var(--font-serif); font-style: italic; font-size: clamp(1.4rem, 1rem + 1.6vw, 2.5rem); line-height: 1.2; color: var(--ivory); max-width: 30ch; }
+.ft__story figcaption { grid-column: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem 1rem; margin-top: 0.8rem; font-size: 0.88rem; color: var(--on-dark-2); }
+.ft__story figcaption strong { color: var(--ivory); margin-right: 0.3rem; }
+.ft__story-av { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--gold); color: var(--champagne); font-family: var(--font-serif); font-size: 1rem; }
+.ft__story-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--champagne); font-weight: 650; text-decoration: none; border-bottom: 1px solid rgba(226, 200, 149, 0.4); padding-bottom: 2px; transition: border-color var(--t-fast); }
+.ft__story-link:hover { border-color: var(--champagne); }
+.ft__story-link .icon { width: 15px; height: 15px; transition: transform 0.4s var(--ease-out); }
+.ft__story-link:hover .icon { transform: translateX(4px); }
+
+/* Ingredient horizon: real ingredient photos drift past a sachet rising out of a gold sun */
+.ft__horizon { position: relative; margin-top: clamp(1.5rem, 3vw, 3rem); height: clamp(190px, 16vw + 90px, 300px); overflow: hidden; }
+.ft__marq { position: absolute; left: 0; right: 0; top: 14%; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.ft__marq-track { display: flex; gap: clamp(1.5rem, 3vw, 3rem); width: max-content; animation: marquee 50s linear infinite; }
+.ft__marq-item { display: inline-flex; align-items: center; gap: 0.8rem; font-family: var(--font-serif); font-style: italic; font-size: clamp(1.3rem, 1rem + 1.2vw, 2.2rem); color: rgba(246, 236, 220, 0.55); white-space: nowrap; }
+.ft__marq-item img { width: clamp(40px, 3vw + 20px, 60px); height: auto; aspect-ratio: 1; border-radius: 16px; box-shadow: 0 0 0 1px rgba(196, 154, 88, 0.6), 0 10px 20px -8px rgba(0, 0, 0, 0.6); }
+.ft__sun { position: absolute; left: 50%; bottom: 0; width: clamp(240px, 30vw, 440px); aspect-ratio: 2 / 1; translate: -50% 0; }
+.ft__sun-disc { position: absolute; inset: 0; border-radius: 999px 999px 0 0; background: radial-gradient(100% 100% at 50% 100%, #f1dcae 0%, #c49a58 45%, rgba(138, 102, 49, 0.6) 75%, rgba(43, 22, 15, 0) 100%); opacity: 0.9; }
+.ft__sun-ring { position: absolute; inset: -14% -8% 0; border-radius: 999px 999px 0 0; border: 1px solid rgba(226, 200, 149, 0.35); border-bottom: 0; }
+.ft__sun-sachet { position: absolute; left: 50%; bottom: -18%; width: 30%; height: auto; translate: -50% 0; filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.5)); animation: sunRise 7s ease-in-out infinite; }
+@keyframes sunRise { 0%, 100% { transform: rotate(-6deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@media (max-width: 720px) { .ft__story { grid-template-columns: 1fr; } .ft__story figcaption { grid-column: 1; } .ft__story-mark { font-size: 4rem; height: 2.2rem; } }
+@media (prefers-reduced-motion: reduce) { .ft__marq-track, .ft__sun-sachet, .ft__badge-core { animation: none; } }

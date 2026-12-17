@@ -38,6 +38,7 @@ export function Showcase() {
           />
         </div>
 
+        <div className="showcase__body">
         <div className="showcase__stage" data-reveal>
           <span className="showcase__halo" aria-hidden="true" />
           <ProductStage key={p.id} product={p} period={18} />
@@ -105,6 +106,7 @@ export function Showcase() {
               </>
             )}
           </div>
+        </div>
         </div>
       </div>
     </section>

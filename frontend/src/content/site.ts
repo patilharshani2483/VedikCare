@@ -141,7 +141,7 @@ export const marquee = [
 export type IconName =
   | 'scoop' | 'bag' | 'shield' | 'cal' | 'clock' | 'leaf' | 'bolt' | 'muscle' | 'gut'
   | 'truck' | 'lock' | 'mail' | 'pin' | 'phone' | 'receipt' | 'search' | 'user' | 'cart'
-  | 'menu' | 'close' | 'plus' | 'minus' | 'arrow' | 'arrowLeft' | 'check' | 'chevron' | 'pause' | 'play' | 'drag' | 'sun' | 'moon' | 'spark' | 'box' | 'flag';
+  | 'menu' | 'close' | 'plus' | 'minus' | 'arrow' | 'arrowLeft' | 'check' | 'chevron' | 'pause' | 'play' | 'drag' | 'sun' | 'moon' | 'spark' | 'box' | 'flag' | 'eye';
 
 export const sachetAdvantages: { icon: IconName; title: string; text: string }[] = [
   { icon: 'scoop', title: 'No measuring hassle', text: 'Pre-measured 36 g serving in every sachet — no scoop, no spills, no guesswork.' },

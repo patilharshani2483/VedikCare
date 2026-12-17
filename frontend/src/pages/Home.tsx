@@ -3,6 +3,8 @@ import { Comparison } from '../components/home/Comparison';
 import { Differentiators } from '../components/home/Differentiators';
 import { FaqSection } from '../components/home/FaqSection';
 import { Hero } from '../components/home/Hero';
+import { QuickBuyBar } from '../components/home/QuickBuyBar';
+import { QuickShop } from '../components/home/QuickShop';
 import { HowToUse } from '../components/home/HowToUse';
 import { IngredientStory } from '../components/home/IngredientStory';
 import { Lifestyle } from '../components/home/Lifestyle';
@@ -21,6 +23,7 @@ export default function Home() {
     <>
       <Seo title={seo.title} description={seo.description} path="/" type="product" jsonLd={[organizationLd, productLd, faqLd(faqs.slice(0, 8))]} />
       <Hero />
+      <QuickShop />
       <PhilosophyStrip />
       <Showcase />
       <Differentiators />
@@ -34,6 +37,7 @@ export default function Home() {
       <Makers />
       <FaqSection />
       <Newsletter />
+      <QuickBuyBar />
     </>
   );
 }

@@ -1,32 +1,32 @@
 /* VedikCare design tokens — the single source for colour, type, space, radius, depth and motion. */
 :root {
   /* Primary */
-  --espresso: #24120d;   /* deep espresso: cinematic dark sections */
-  --coffee: #35190f;     /* dark chocolate */
-  --cocoa: #59321f;      /* rich cocoa: accents, italic display */
+  --espresso: #2b160f;   /* deep espresso: cinematic dark sections */
+  --coffee: #442014;     /* dark chocolate */
+  --cocoa: #60351f;      /* rich cocoa: accents, italic display */
   --ivory: #fffdf8;      /* warm ivory: light sections */
-  --cream: #f7efe3;
-  --champagne: #e9d5b5;  /* soft champagne: premium light accents */
+  --cream: #f8f0e5;
+  --champagne: #e2c895;  /* soft champagne: premium light accents */
 
   /* Secondary */
   --gold: #c49a58;       /* antique gold: highlights only */
   --gold-soft: #dcc08c;
   --gold-deep: #8a6631;  /* gold for text on light grounds (AA) */
-  --beige: #eadbc6;      /* warm sand */
-  --sage: #879276;       /* botanical sage */
-  --sage-deep: #5e6a4d;
-  --olive: #a4a47b;      /* muted olive */
+  --beige: #ead9c5;      /* warm sand */
+  --sage: #a27a4c;       /* warm caramel (no green in the palette) */
+  --sage-deep: #7a5230;
+  --olive: #b8955f;      /* honey */
 
-  --terra: #59321f;      /* cocoa CTA hover */
-  --terra-deep: #35190f; /* key CTA fill */
+  --terra: #60351f;      /* cocoa CTA hover */
+  --terra-deep: #442014; /* key CTA fill */
   --terra-soft: #dcc08c;
 
   /* Signature gradients */
   --grad-ivory: linear-gradient(180deg, #fffdf8 0%, #fbf5ec 100%);
   --grad-champagne: radial-gradient(120% 90% at 50% 0%, #fffaf1 0%, #f6ead8 45%, #e9d5b5 100%);
   --grad-sand: linear-gradient(165deg, #f7efe3 0%, #eadbc6 100%);
-  --grad-espresso: radial-gradient(120% 90% at 15% 0%, #4a2616 0%, #35190f 35%, #24120d 75%, #1c0e09 100%);
-  --grad-sage: linear-gradient(160deg, #b3b89d 0%, #879276 60%, #6c7660 100%);
+  --grad-espresso: radial-gradient(120% 90% at 15% 0%, #55291a 0%, #442014 35%, #2b160f 75%, #1f0f0a 100%);
+  --grad-sage: linear-gradient(160deg, #d9b886 0%, #a27a4c 60%, #7a5230 100%);
   --grad-gold: linear-gradient(100deg, #8a6631 0%, #c49a58 28%, #f1dcae 50%, #c49a58 72%, #8a6631 100%);
 
   /* Text */
@@ -75,7 +75,7 @@
   --gutter: clamp(1.25rem, 0.6rem + 3.2vw, 3.5rem);
   --container: 1360px;
   --container-narrow: 860px;
-  --section: clamp(5rem, 3rem + 7vw, 10.5rem);
+  --section: clamp(3.5rem, 2rem + 4vw, 7rem);
   --section-sm: clamp(3.5rem, 2.4rem + 4vw, 6.5rem);
   --stack: clamp(1.5rem, 1rem + 2vw, 3rem);
 
@@ -107,3 +107,5 @@
 @media (max-width: 900px) {
   :root { --header-h: 64px; }
 }
+
+@media (max-height: 760px) and (min-width: 1001px) { :root { --section: clamp(3rem, 1.5rem + 3vw, 4.5rem); } }

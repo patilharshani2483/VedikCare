@@ -119,3 +119,10 @@
 .gallery__main:hover .gallery__nav, .gallery__nav:focus-visible { opacity: 1; }
 .gallery__nav:hover { background: var(--ivory); transform: scale(1.06); }
 @media (hover: none) { .gallery__nav { opacity: 1; width: 40px; height: 40px; margin-top: -20px; } .gallery__main { cursor: auto; } }
+
+/* Quick View trigger on catalogue cards */
+.pc__qv { position: absolute; top: 1rem; right: 1rem; z-index: 3; display: inline-flex; align-items: center; gap: 0.4rem; height: 38px; padding: 0 0.9rem; border: 0; border-radius: var(--r-pill); background: rgba(43, 22, 15, 0.86); color: var(--ivory); font-size: 0.78rem; font-weight: 700; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.4s var(--ease-out), background var(--t-fast); }
+.pc:hover .pc__qv, .pc__qv:focus-visible { opacity: 1; transform: none; }
+.pc__qv:hover { background: var(--cocoa); }
+.pc__qv .icon { width: 16px; height: 16px; }
+@media (hover: none) { .pc__qv { opacity: 1; transform: none; } }

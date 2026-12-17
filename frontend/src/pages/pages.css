@@ -188,8 +188,10 @@
 .ing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
 .ing-card:target { box-shadow: 0 0 0 2px var(--gold), var(--shadow-2); }
 .ing-card__img { width: 120px; height: 120px; margin-bottom: 0.75rem; }
-.ing-card__img img { width: 100%; height: 100%; border-radius: 50%; filter: drop-shadow(0 12px 14px rgba(43, 22, 15, 0.2)); }
-.ing-card__cfu { width: 100%; height: 100%; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #fff; background: radial-gradient(circle at 40% 35%, var(--sage), var(--sage-deep)); }
+.ing-card__img { padding: 6px; border-radius: 24px; background: var(--ivory); box-shadow: 0 0 0 1px rgba(196, 154, 88, 0.5), 0 18px 30px -16px rgba(43, 22, 15, 0.35); transition: transform 0.5s var(--ease-out); }
+.ing-card:hover .ing-card__img { transform: perspective(500px) rotateY(-10deg) rotateX(6deg); }
+.ing-card__img img { width: 100%; height: 100%; object-fit: contain; border-radius: 18px; display: block; }
+.ing-card__cfu { width: 100%; height: 100%; border-radius: 18px; display: grid; place-content: center; text-align: center; color: #fff; background: radial-gradient(circle at 40% 35%, var(--sage), var(--sage-deep)); }
 .ing-card__cfu span { font-family: var(--font-serif); font-size: 2.6rem; line-height: 1; }
 .ing-card__cfu small { font-size: 0.65rem; letter-spacing: 0.2em; font-weight: 700; }
 .ing-never { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; margin-top: 2rem; padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: var(--r-lg); background: var(--espresso); color: var(--on-dark); }

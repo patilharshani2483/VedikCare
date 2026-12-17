@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { howTo } from '../../content/site';
-import { Icon } from '../ui/Icon';
 
 interface FrameMeta {
   count: number;
@@ -10,15 +9,16 @@ interface FrameMeta {
 }
 
 const DURATION = 8000; // ms for one pass (the frames are every 5th frame of a 24 fps clip)
-const HOLD = 1600; // ms resting on the finished shake before the loop restarts
+const HOLD = 1400; // ms resting on the finished shake
+const FADE = 700; // ms cross-fade from the last frame back to the first, so the loop has no visible jump
 const STREAM_END = 28; // last frame with powder still pouring (per the frame metadata)
 const CHAPTERS = [0, 0.3, 0.7]; // where Pour / Shake / Enjoy begin (fraction of the film)
 
 /**
- * "Make your shake" film. The brand's 46 real frames of powder meeting milk are played as a
- * looping film on a canvas, cross-fading between frames for smooth real-time motion. It plays
- * only while on screen, never under reduced motion unless asked, and has play/pause, a scrubber
- * and chapter markers. Before the frames arrive the first frame's still is shown as a poster.
+ * "Make your shake" film. The brand's 46 real frames of powder meeting milk play as a silent,
+ * seamless loop on a canvas (cross-fading between frames, and from the last frame back to the
+ * first). No visible controls: it plays while on screen and pauses off screen. Reduced motion
+ * shows the finished shake as a still. Keyboard users get a pause button that appears on focus.
  */
 export function HowToUse() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -60,7 +60,7 @@ export function HowToUse() {
     return () => io.disconnect();
   }, []);
 
-  const draw = useCallback((p: number) => {
+  const draw = useCallback((p: number, toStart = 0) => {
     const c = canvasRef.current;
     const m = meta;
     if (!c || !m) return;
@@ -78,6 +78,12 @@ export function HowToUse() {
     if (B?.naturalWidth && b !== a) {
       ctx.globalAlpha = f - a;
       ctx.drawImage(B, 0, 0, c.width, c.height);
+      ctx.globalAlpha = 1;
+    }
+    const first = images.current[0];
+    if (toStart > 0 && first?.naturalWidth) {
+      ctx.globalAlpha = toStart;
+      ctx.drawImage(first, 0, 0, c.width, c.height);
       ctx.globalAlpha = 1;
     }
   }, [meta]);
@@ -100,22 +106,26 @@ export function HowToUse() {
     return () => io.disconnect();
   }, [ready, draw]);
 
-  // Playback loop.
+  // Playback loop: play → hold on the finished shake → cross-fade back to frame 0 → repeat.
   useEffect(() => {
     if (!playing || !ready) return;
     let raf = 0;
     let last = performance.now();
-    let hold = 0;
+    let rest = 0;
     const tick = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
-      if (t.current >= 1) {
-        hold += dt;
-        if (hold >= HOLD) { hold = 0; t.current = 0; }
-      } else {
+      if (t.current < 1) {
         t.current = Math.min(1, t.current + dt / DURATION);
+        draw(t.current);
+      } else {
+        rest += dt;
+        if (rest > HOLD) {
+          const k = Math.min(1, (rest - HOLD) / FADE);
+          draw(1, k);
+          if (k >= 1) { rest = 0; t.current = 0; }
+        }
       }
-      draw(t.current);
       setPos(t.current);
       raf = requestAnimationFrame(tick);
     };
@@ -126,13 +136,7 @@ export function HowToUse() {
   const toggle = () => {
     if (!ready) return;
     userPaused.current = playing;
-    if (!playing && t.current >= 1) t.current = 0;
     setPlaying(!playing);
-  };
-  const seek = (p: number) => {
-    t.current = Math.min(1, Math.max(0, p));
-    setPos(t.current);
-    draw(t.current);
   };
 
   const frame = meta ? Math.round(pos * (meta.count - 1)) : 0;
@@ -166,21 +170,10 @@ export function HowToUse() {
           </div>
 
 
-          <div className="film__bar">
-            <button type="button" className="film__play" onClick={toggle} aria-label={playing ? 'Pause the film' : 'Play the film'} disabled={!ready}>
-              <Icon name={playing ? 'pause' : 'play'} />
-            </button>
-            <div className="film__track">
-              <input
-                type="range" min={0} max={1000} value={Math.round(pos * 1000)}
-                onChange={(e) => { userPaused.current = true; setPlaying(false); seek(+e.target.value / 1000); }}
-                aria-label="Film position" disabled={!ready}
-                style={{ '--p': `${pos * 100}%` } as React.CSSProperties}
-              />
-              {CHAPTERS.map((c, i) => <span key={c} className="film__tick" style={{ left: `${c * 100}%` }} data-on={step >= i} />)}
-            </div>
-            <span className="film__time tabular" aria-hidden="true">0:{String(Math.round(pos * DURATION / 1000)).padStart(2, '0')}</span>
-          </div>
+          <span className="film__live" aria-hidden="true"><i /> Live demo</span>
+          <button type="button" className="film__pause" onClick={toggle} disabled={!ready}>
+            {playing ? 'Pause the film' : 'Play the film'}
+          </button>
         </div>
         </div>
 
@@ -192,9 +185,7 @@ export function HowToUse() {
         <ol className="film__steps">
           {howTo.steps.map((s, i) => (
             <li key={s.num} className={i === step ? 'is-active' : ''} aria-current={i === step ? 'step' : undefined}>
-              <button type="button" onClick={() => { if (ready) { userPaused.current = true; setPlaying(false); seek(CHAPTERS[i] + 0.001); } }} disabled={!ready} aria-label={`Show step ${s.num}: ${s.title}`}>
-                <span className="film__num tabular">{s.num}</span>
-              </button>
+              <span className="film__num tabular">{s.num}</span>
               <div>
                 <p className="film__title">{s.title}</p>
                 <p className="film__text">{s.text}</p>

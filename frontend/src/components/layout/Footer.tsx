@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { allergen, caution, company, contact, policies } from '../../content/site';
+import { allergen, caution, company, contact, ingredients, policies } from '../../content/site';
+import { story } from '../../content/story';
 import { ApiError } from '../../lib/api';
 import { sendLaunchSignup, validEmail } from '../../lib/launchSignup';
 import { Icon } from '../ui/Icon';
@@ -36,10 +37,10 @@ const NAV = [
 ];
 
 const LEGAL = [
-  { label: 'Shipping', to: policies.shipping },
-  { label: 'Refunds & cancellation', to: policies.refund },
-  { label: 'Privacy', to: policies.privacy },
-  { label: 'Terms', to: policies.terms },
+  { label: 'Privacy Policy', to: policies.privacy },
+  { label: 'Terms & Conditions', to: policies.terms },
+  { label: 'Return & Refund Policy', to: policies.refund },
+  { label: 'Shipping Policy', to: policies.shipping },
 ];
 
 /** Verified payment options (Razorpay checkout; cash on delivery at ₹100 extra). */
@@ -89,9 +90,11 @@ function FooterSignup() {
 }
 
 /**
- * Editorial forest footer: a closing brand statement with a spinning shop badge, launch
- * sign-up, a large-type navigation, care details, verified payment options, the companies
- * behind the product and an oversized wordmark that sinks into the page edge.
+ * Editorial espresso footer: a closing brand statement with a spinning shop badge, the
+ * founder's question, launch sign-up, a large-type navigation, care details, verified payment
+ * options, the companies behind the product, and a sunrise "ingredient horizon" (the real
+ * ingredient photos drifting past a rising sachet) in place of a generic wordmark.
+ * No social icons: the brand has no verified social profiles yet.
  */
 export function Footer() {
   return (
@@ -117,6 +120,16 @@ export function Footer() {
             <span className="ft__badge-core"><Icon name="arrow" /></span>
           </Link>
         </div>
+
+        <figure className="ft__story" data-reveal>
+          <span className="ft__story-mark" aria-hidden="true">“</span>
+          <blockquote>{story.question}</blockquote>
+          <figcaption>
+            <span className="ft__story-av" aria-hidden="true">{story.founder.initials}</span>
+            <span><strong>{story.founder.name}</strong> {story.founder.role}</span>
+            <Link to="/about" className="ft__story-link">Read our story <Icon name="arrow" /></Link>
+          </figcaption>
+        </figure>
 
         <div className="ft__main">
           <div className="ft__brand">
@@ -179,7 +192,20 @@ export function Footer() {
         </div>
       </div>
 
-      <p className="ft__giant" aria-hidden="true">VedikCare</p>
+      <div className="ft__horizon" aria-hidden="true">
+        <div className="ft__marq">
+          <div className="ft__marq-track">
+            {[0, 1].map((k) => ingredients.filter((i) => i.image).map((i) => (
+              <span key={`${k}-${i.id}`} className="ft__marq-item"><img src={i.image!} alt="" width={180} height={180} loading="lazy" />{i.name}</span>
+            )))}
+          </div>
+        </div>
+        <div className="ft__sun">
+          <span className="ft__sun-ring" />
+          <span className="ft__sun-disc" />
+          <img className="ft__sun-sachet" src="/assets/product/sachet-front-420.webp" alt="" width={420} height={615} loading="lazy" />
+        </div>
+      </div>
     </footer>
   );
 }

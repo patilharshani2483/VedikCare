@@ -14,6 +14,7 @@ import { Picture } from '../ui/Picture';
 export function ProductCard({ product: p, priority = false }: { product: Product; priority?: boolean }) {
   const add = useCart((s) => s.add);
   const openCart = useUi((s) => s.openCart);
+  const openQuickView = useUi((s) => s.openQuickView);
   const href = p.inStock ? '/shop' : '/shop#flavours';
 
   return (
@@ -48,6 +49,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           )}
         </span>
       </Link>
+      <button type="button" className="pc__qv" onClick={() => openQuickView(p.id)} aria-label={`Quick view: ${p.fullName}`}><Icon name="eye" /><span>Quick view</span></button>
 
       <div className="pc__body">
         <div className="pc__title">
