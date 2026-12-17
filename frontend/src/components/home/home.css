@@ -823,3 +823,87 @@
   .showcase__body .showcase__per, .showcase__head .shead__intro, .showcase__head p:not(.label) { display: none; }
   .showcase__body .showcase__desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* ===================== EVERYDAY RITUALS v2 — two equal rows that fit one screen, 3D tilt ===================== */
+.rit { --rh: clamp(230px, 38vh, 360px); }
+.rit__head { margin-bottom: clamp(1.2rem, 1rem + 1vw, 2rem); align-items: center; }
+.rit__title { max-width: none; font-size: clamp(2rem, 1.3rem + 2.2vw, 3.4rem); }
+.rit__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: var(--rh); perspective: 1400px; }
+.rit__tile, .rit__tile--glass, .rit__quote, .rit__end { grid-row: auto; min-height: 0; }
+.rit__tile--hero { grid-column: 1 / span 6; }
+.rit__tile--glass { grid-column: 7 / span 3; }
+.rit__quote { grid-column: 10 / span 3; }
+.rit__tile--coffee { grid-column: 1 / span 4; }
+.rit__tile--vanilla { grid-column: 5 / span 4; }
+.rit__end { grid-column: 9 / span 4; }
+
+/* every photo fills its tile (lifestyle photos, near-native ratios so only edges trim) */
+.rit__tile--hero .rit__media, .rit__tile--coffee .rit__media, .rit__tile--vanilla .rit__media { aspect-ratio: auto; height: 100%; }
+.rit__media img, .rit__media picture { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rit__tile--hero .rit__media img { object-position: 45% 30%; }
+
+/* 3D: tilt toward the pointer, lift, and a gold light that follows it */
+.rit__tile { --rx: 0deg; --ry: 0deg; --lx: 50%; --ly: 30%; transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out), rotate 1.2s var(--ease-out); border-radius: 28px; }
+.rit__tile:hover { z-index: 2; }
+.rit__tile:hover .rit__media, .rit__tile:hover.rit__quote, .rit__tile:hover.rit__end, .rit__tile:hover.rit__tile--glass { box-shadow: 0 60px 90px -45px rgba(43, 22, 15, 0.75), 0 0 0 1px rgba(196, 154, 88, 0.7); }
+.rit__light { position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; background: radial-gradient(45% 55% at var(--lx) var(--ly), rgba(255, 240, 210, 0.45), transparent 70%); opacity: 0; transition: opacity 0.4s; mix-blend-mode: soft-light; }
+.rit__tile:hover .rit__light { opacity: 1; }
+.rit__tile figcaption { transform: translateZ(40px); }
+.rit__glass, .rit__sachet { transform: translateZ(50px); }
+/* 3D entrance: tiles swing up from a tilted plane as they scroll in */
+.js-reveal .rit__tile { rotate: x 16deg; transform-origin: 50% 100%; }
+.js-reveal .rit__tile.is-in { rotate: none; }
+
+/* glass arch: glass sized by the tile height so it is always fully visible */
+.rit__tile--glass { padding: 0; place-items: center; }
+.rit__glass { width: auto; height: 74%; aspect-ratio: 416 / 915; margin: 0 0 2.4rem; animation: float 7s ease-in-out infinite; }
+.rit__glass picture, .rit__glass img { height: 100%; width: 100%; object-fit: contain; }
+.rit__glass-cap { bottom: 1rem; font-size: 0.8rem; }
+.rit__ring { top: 10%; width: 86%; }
+
+/* quote and end card fit the row */
+.rit__quote p { font-size: clamp(1.5rem, 1rem + 1.2vw, 2.3rem); }
+.rit__end { grid-template-columns: 1fr; align-content: center; padding: clamp(1.3rem, 2vw, 2rem); border-radius: 28px 28px 120px 28px; }
+.rit__end .h2 { font-size: clamp(1.6rem, 1.1rem + 1.2vw, 2.4rem); }
+.rit__end-sub { font-size: 0.88rem; }
+.rit__sachet { position: absolute; right: 6%; bottom: 8%; width: clamp(70px, 7vw, 110px); }
+.rit__end-copy { position: relative; z-index: 1; padding-right: clamp(60px, 7vw, 100px); }
+
+@media (max-width: 1000px) {
+  .rit { --rh: 260px; }
+  .rit__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rit__tile--hero { grid-column: 1 / -1; }
+  .rit__tile--glass { grid-column: 1 / span 3; }
+  .rit__quote { grid-column: 4 / span 3; }
+  .rit__tile--coffee { grid-column: 1 / span 3; }
+  .rit__tile--vanilla { grid-column: 4 / span 3; }
+  .rit__end { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .rit { --rh: 230px; }
+  .rit__grid { grid-template-columns: 1fr; }
+  .rit__tile--hero, .rit__tile--glass, .rit__quote, .rit__tile--coffee, .rit__tile--vanilla, .rit__end { grid-column: 1; }
+  .rit__tile--glass { aspect-ratio: auto; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) { .js-reveal .rit__tile { rotate: none; } .rit__glass { animation: none; } }
+
+/* ===================== WHAT'S INSIDE — sharper ingredient medallion with 3D float ===================== */
+/* Source photos are 180 px: shown at ~150 px so they stay crisp on high-DPI laptops. */
+.ingr__photo { width: clamp(150px, 30%, 184px); padding: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #f8f0e5 70%); box-shadow: 0 0 0 1px rgba(196, 154, 88, 0.7), 0 0 0 10px rgba(255, 253, 248, 0.8), 0 0 0 11px rgba(196, 154, 88, 0.35), 0 40px 60px -24px rgba(43, 22, 15, 0.5); animation: plateIn 0.7s var(--ease-out), medal 8s ease-in-out 0.7s infinite; }
+.ingr__photo img { border-radius: 50%; image-rendering: -webkit-optimize-contrast; filter: contrast(1.06) saturate(1.08); }
+.ingr__photo::after { inset: 16px; border-radius: 50%; }
+.ingr__photo::before { content: ''; position: absolute; inset: -30px; border-radius: 50%; border: 1px dashed rgba(196, 154, 88, 0.55); animation: spin 40s linear infinite; pointer-events: none; }
+.ingr__probiotic { border-radius: 50%; }
+@keyframes medal { 0%, 100% { transform: perspective(700px) rotateY(-10deg) rotateX(4deg) translateY(0); } 50% { transform: perspective(700px) rotateY(10deg) rotateX(-3deg) translateY(-8px); } }
+.ingr__plate:hover .ingr__photo { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ingr__photo, .ingr__photo::before { animation: none; } }
+/* glass: positioned against the tile so its height is a definite share of the row */
+.rit__glass { position: absolute; left: 0; right: 0; top: 9%; height: 72%; width: auto; margin: 0 auto; }
+@media (max-width: 480px) {
+  .qbar__thumb { display: none; }
+  .qbar { padding-left: 1rem; }
+  .qbar__info strong { font-size: 0.8rem; }
+  .qbar .qty--sm .qty__btn { width: 32px; }
+  .qbar__add { padding-inline: 0.8rem; }
+}
+.rit__sachet img { object-fit: contain; }

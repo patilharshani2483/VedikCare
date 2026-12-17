@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { PRICE, products, type Product } from '../../content/site';
 import { useQuickAdd } from '../../hooks/useQuickAdd';
+import { tiltMove, tiltReset } from '../../hooks/useTilt';
 import { formatINR } from '../../lib/money';
 import { perSachetPaise } from '../../lib/pricing';
 import { useUi } from '../../lib/ui';
@@ -9,40 +10,14 @@ import { Icon } from '../ui/Icon';
 import { Picture } from '../ui/Picture';
 import { QtyStepper } from '../ui/QtyStepper';
 
-/** Pointer-driven 3D tilt with a moving gold light; off for touch and reduced motion. */
-function useTilt<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const fine = () => window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
-  const onPointerMove = (e: React.PointerEvent) => {
-    const el = ref.current;
-    if (!el || !fine()) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
-    el.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
-    el.style.setProperty('--lx', `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty('--ly', `${(y * 100).toFixed(1)}%`);
-  };
-  const onPointerLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty('--ry', '0deg');
-    el.style.setProperty('--rx', '0deg');
-  };
-  return { ref, onPointerMove, onPointerLeave };
-}
-
 function ShopCard({ p, featured }: { p: Product; featured?: boolean }) {
-  const tilt = useTilt<HTMLElement>();
   const [qty, setQty] = useState(1);
   const { addQty, added, room } = useQuickAdd();
   const openQuickView = useUi((s) => s.openQuickView);
   const max = Math.max(1, room);
 
   return (
-    <article ref={tilt.ref} onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}
-      className={`qs__card${featured ? ' qs__card--featured' : ''}${p.inStock ? '' : ' is-soon'}`} style={{ '--accent': p.accent } as React.CSSProperties}>
+    <article className={`qs__card${featured ? ' qs__card--featured' : ''}${p.inStock ? '' : ' is-soon'}`} style={{ '--accent': p.accent } as React.CSSProperties}>
       <span className="qs__shine" aria-hidden="true" />
       <div className="qs__media">
         <span className="qs__arch" aria-hidden="true" />
@@ -108,7 +83,7 @@ export function QuickShop() {
             <li><Icon name="receipt" /> Cash on delivery +{formatINR(PRICE.codFeePaise, true)}</li>
           </ul>
         </header>
-        <div className="qs__grid" data-stagger>
+        <div className="qs__grid" data-stagger onPointerMove={tiltMove('.qs__card', 10)} onPointerLeave={tiltReset('.qs__card')}>
           <ShopCard p={featured} featured />
           {rest.map((p) => <ShopCard key={p.id} p={p} />)}
         </div>
