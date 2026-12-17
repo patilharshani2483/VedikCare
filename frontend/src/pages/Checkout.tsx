@@ -85,6 +85,15 @@ export default function Checkout() {
 
   const qty = line?.qty ?? 0;
   const quote = useShippingQuote(form.pincode, qty, retry);
+  // A dropped connection should not leave checkout stuck: re-ask for the delivery quote a
+  // few times on its own (backing off), before the shopper ever has to press anything.
+  const quoteRetries = useRef(0);
+  useEffect(() => { quoteRetries.current = 0; }, [form.pincode, qty]);
+  useEffect(() => {
+    if (quote.status !== 'unavailable' || quoteRetries.current >= 4) return;
+    const t = window.setTimeout(() => { quoteRetries.current += 1; setRetry((n) => n + 1); }, 2500 * (quoteRetries.current + 1));
+    return () => window.clearTimeout(t);
+  }, [quote.status]);
   const codAllowed = !(quote.status === 'ok' && !quote.cod);
   const payMethod: PaymentMethod = method === 'cod' && codAllowed ? 'cod' : 'online';
   const totals = qty ? computeTotals(qty, coupon?.discountPaise ?? 0, payMethod) : null;
