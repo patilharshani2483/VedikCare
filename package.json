@@ -1,0 +1,12 @@
+{
+  "name": "vedikcare",
+  "private": true,
+  "description": "VedikCare storefront (frontend/) and web server (backend/).",
+  "scripts": {
+    "setup": "npm --prefix frontend install",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "node backend/server.mjs",
+    "serve": "npm run build && npm start"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "vedikcare-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Serves the built VedikCare storefront and forwards /api to the real VedikCare API. No dependencies.",
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

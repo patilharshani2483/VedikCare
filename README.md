@@ -18,8 +18,16 @@ VedikCare/
 │   │   └── styles/           tokens.css (palette), base.css, motion.css, fonts.css
 │   ├── scripts/              prerender.mjs (static HTML for every route), optimize-images.mjs
 │   └── qa/                   Playwright checks: flows, sweep, screenshots, performance
-└── backend/                  API contract — the backend itself runs on the live server (see backend/README.md)
+└── backend/                  server.mjs — serves frontend/dist and forwards /api to the real VedikCare API (see backend/README.md)
 ```
 
-Run the storefront: `cd frontend && npm install && npm run dev` (http://localhost:5173, `/api` proxied to the live API).
-Production build: `npm run build` (type-check, client + SSR build, prerender).
+## Run
+
+```bash
+npm run setup     # install frontend dependencies (once)
+npm run dev       # development with hot reload → http://localhost:5173
+npm run build     # type-check, build and prerender → frontend/dist
+npm start         # production server (backend/server.mjs) → http://localhost:8080
+```
+
+In both modes `/api` reaches the real VedikCare API (orders, Razorpay, database), so never place test orders.
