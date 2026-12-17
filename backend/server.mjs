@@ -9,7 +9,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Readable } from 'node:stream';
+import { createApiProxy } from './api-proxy.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const API_ORIGIN = (process.env.API_ORIGIN ?? 'https://www.vedikcare.com').replace(/\/$/, '');
@@ -21,31 +21,7 @@ const TYPES = {
   '.jpeg': 'image/jpeg', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff',
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.pdf': 'application/pdf',
 };
-// Hop-by-hop / transport headers that must not be copied between the two connections.
-const SKIP = new Set(['host', 'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-connection', 'te', 'trailer', 'content-length', 'content-encoding']);
-
-async function proxy(req, res) {
-  const headers = {};
-  for (const [k, v] of Object.entries(req.headers)) if (!SKIP.has(k) && v !== undefined) headers[k] = Array.isArray(v) ? v.join(', ') : v;
-  const hasBody = !['GET', 'HEAD'].includes(req.method);
-  try {
-    const upstream = await fetch(API_ORIGIN + req.url, {
-      method: req.method, headers, redirect: 'manual',
-      body: hasBody ? Readable.toWeb(req) : undefined, ...(hasBody ? { duplex: 'half' } : {}),
-    });
-    const out = {};
-    upstream.headers.forEach((v, k) => { if (!SKIP.has(k) && k !== 'set-cookie') out[k] = v; });
-    const cookies = upstream.headers.getSetCookie?.() ?? [];
-    if (cookies.length) out['set-cookie'] = cookies;
-    res.writeHead(upstream.status, out);
-    if (upstream.body && req.method !== 'HEAD') Readable.fromWeb(upstream.body).pipe(res);
-    else res.end();
-  } catch (err) {
-    console.error('[api] upstream error', req.method, req.url, err.message);
-    if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ error: 'The VedikCare API could not be reached. Please try again.' }));
-  }
-}
+const proxy = createApiProxy(API_ORIGIN);
 
 async function file(path) {
   const full = normalize(join(DIST, path));

@@ -20,7 +20,7 @@ const count = (p) => p.locator('.header__count').innerText();
 // 1. Cart: add from product page, drawer, qty, remove
 {
   const p = await newPage();
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop', { waitUntil: 'load' });
   await p.getByRole('button', { name: /^Add to cart/ }).first().click();
   await p.waitForTimeout(500);
   const drawer = p.locator('.drawer__panel');
@@ -34,7 +34,7 @@ const count = (p) => p.locator('.header__count').innerText();
   await p.keyboard.press('Escape');
   await p.waitForTimeout(400);
   ok('Escape closes drawer', !(await p.locator('.drawer').evaluate((e) => e.classList.contains('is-open'))));
-  await p.goto(base + '/cart', { waitUntil: 'networkidle' });
+  await p.goto(base + '/cart', { waitUntil: 'load' });
   const cartText = await p.locator('main').innerText();
   ok('/cart shows 2 boxes total ₹4,478.40', /4,478\.40/.test(cartText));
   await p.getByRole('button', { name: /remove/i }).first().click();
@@ -47,7 +47,7 @@ const count = (p) => p.locator('.header__count').innerText();
 // 2. Deep link ?cart=3 + checkout validation, pincode, coupon
 {
   const p = await newPage();
-  await p.goto(base + '/checkout?cart=3', { waitUntil: 'networkidle' });
+  await p.goto(base + '/checkout?cart=3', { waitUntil: 'load' });
   await p.waitForTimeout(500);
   const t = await p.locator('main').innerText();
   ok('?cart=3 deep link → 3 boxes on checkout', /×\s*3|Qty\s*3|3 boxes/i.test(t) || (await p.evaluate(() => localStorage.getItem('vedikcare-cart'))).includes('"qty":3'));
@@ -82,7 +82,7 @@ const count = (p) => p.locator('.header__count').innerText();
 // 3. Search dialog, mega menu
 {
   const p = await newPage();
-  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.goto(base + '/', { waitUntil: 'load' });
   await p.keyboard.press('Control+k');
   await p.waitForTimeout(300);
   await p.keyboard.type('moringa');
@@ -101,7 +101,7 @@ const count = (p) => p.locator('.header__count').innerText();
 // 4. Stage: auto-rotation, drag, hover pause, reduced motion
 {
   const p = await newPage();
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop', { waitUntil: 'load' });
   const stage = p.locator('.pdp-display .stage').first();
   await stage.scrollIntoViewIfNeeded();
   await p.mouse.move(5, 5);
@@ -119,7 +119,7 @@ const count = (p) => p.locator('.header__count').innerText();
   ok('drag turns platform', Math.abs(d - h2) > 20, `${(d - h2).toFixed(1)}°`);
   await p.context().close();
   const r = await newPage({ reducedMotion: 'reduce' });
-  await r.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await r.goto(base + '/shop', { waitUntil: 'load' });
   const s2 = r.locator('.pdp-display .stage').first();
   await s2.scrollIntoViewIfNeeded(); await r.mouse.move(5, 5);
   const g = () => s2.evaluate((e) => parseFloat(getComputedStyle(e.querySelector('[style*="--a"]') ?? e).getPropertyValue('--a')) || 0);
@@ -133,7 +133,7 @@ const count = (p) => p.locator('.header__count').innerText();
 // 5. Mobile menu + mobile buy bar
 {
   const p = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.goto(base + '/', { waitUntil: 'load' });
   await p.getByRole('button', { name: 'Open menu' }).click();
   await p.waitForTimeout(500);
   const menu = p.getByRole('dialog', { name: 'Menu' });
@@ -141,7 +141,7 @@ const count = (p) => p.locator('.header__count').innerText();
   await menu.getByRole('link', { name: /^FAQ/ }).first().click();
   await p.waitForURL('**/faq');
   ok('mobile menu link navigates (client-side) to /faq', p.url().endsWith('/faq'));
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop', { waitUntil: 'load' });
   await p.evaluate(() => window.scrollTo(0, 3200)); await p.waitForTimeout(500);
   ok('mobile buy bar visible after scrolling past buy box', await p.locator('.buybar').evaluate((e) => e.classList.contains('is-on') && getComputedStyle(e).visibility !== 'hidden'));
   ok('no console errors (mobile)', p.errors.length === 0, p.errors.join(' | '));
@@ -151,11 +151,11 @@ const count = (p) => p.locator('.header__count').innerText();
 // 6. Contact + Track validation (no messages sent)
 {
   const p = await newPage();
-  await p.goto(base + '/contact', { waitUntil: 'networkidle' });
+  await p.goto(base + '/contact', { waitUntil: 'load' });
   await p.locator('main form').first().getByRole('button', { name: /send/i }).click();
   await p.waitForTimeout(300);
   ok('contact empty submit → client errors, nothing sent', (await p.locator('[aria-invalid="true"]').count()) >= 2 && blocked.length === 0);
-  await p.goto(base + '/track', { waitUntil: 'networkidle' });
+  await p.goto(base + '/track', { waitUntil: 'load' });
   const f = p.locator('main form').first();
   const inputs = f.locator('input');
   await inputs.nth(0).fill('VC-000000');
@@ -170,7 +170,7 @@ const count = (p) => p.locator('.header__count').innerText();
 // 7. Visual upgrade interactions
 {
   const p = await newPage();
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop', { waitUntil: 'load' });
   // product card quick add
   await p.locator('.pc').first().scrollIntoViewIfNeeded();
   await p.getByRole('button', { name: /^Add .* to cart$/ }).first().click();
@@ -206,14 +206,14 @@ const count = (p) => p.locator('.header__count').innerText();
 }
 {
   const p = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop', { waitUntil: 'load' });
   const box = await p.locator('.gallery__main').boundingBox();
   const y = box.y + box.height / 2;
   await p.locator('.gallery__main').dispatchEvent('pointerdown', { pointerType: 'touch', clientX: box.x + box.width - 30, clientY: y });
   await p.locator('.gallery__main').dispatchEvent('pointerup', { pointerType: 'touch', clientX: box.x + 30, clientY: y });
   await p.waitForTimeout(200);
   ok('gallery swipe left → next image (touch)', (await p.locator('.gallery__count').innerText()).startsWith('02'));
-  await p.goto(base + '/about', { waitUntil: 'networkidle' });
+  await p.goto(base + '/about', { waitUntil: 'load' });
   const more = p.locator('details.more').first();
   await more.locator('summary').click();
   ok('About "Read more" expands the full chapter', await more.evaluate((e) => e.open && e.querySelectorAll('p').length > 0));
@@ -221,14 +221,14 @@ const count = (p) => p.locator('.header__count').innerText();
 }
 {
   const p = await newPage();
-  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.goto(base + '/', { waitUntil: 'load' });
   await p.locator('.rit__grid').scrollIntoViewIfNeeded();
   await p.waitForTimeout(1500);
   const bad = await p.evaluate(() => [...document.querySelectorAll('.rit__grid img')].filter((i) => !i.complete || !i.naturalWidth || !['cover', 'contain'].includes(getComputedStyle(i).objectFit)).length);
   ok('rituals: every photo loaded, never stretched (cover/contain)', bad === 0, String(bad));
   const count = () => p.evaluate(() => JSON.parse(localStorage.getItem('vedikcare-cart') || '{"state":{"items":[]}}').state.items.reduce((n, i) => n + i.qty, 0));
   await p.evaluate(() => localStorage.removeItem('vedikcare-cart'));
-  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.goto(base + '/', { waitUntil: 'load' });
   await p.locator('.qs__card--featured').scrollIntoViewIfNeeded();
   await p.locator('.qs__card--featured .qty__btn').nth(1).click();
   await p.locator('.qs__card--featured .qs__add').click();
@@ -271,7 +271,7 @@ const count = (p) => p.locator('.header__count').innerText();
   ok('nutrition counters settle on verified values', nums.join(',') === '24,138,0,1', nums.join(','));
   await p.context().close();
   const r = await newPage({ reducedMotion: 'reduce' });
-  await r.goto(base + '/', { waitUntil: 'networkidle' });
+  await r.goto(base + '/', { waitUntil: 'load' });
   ok('reduced motion: product cards not tilted', (await r.locator('.qs__card').first().evaluate((e) => getComputedStyle(e).transform)) === 'none');
   ok('reduced motion: hero numbers shown as-is', (await r.locator('.hero__stats dd .tabular').first().innerText()) === '24');
   await r.context().close();

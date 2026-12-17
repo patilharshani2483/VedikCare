@@ -307,7 +307,7 @@
 .coupon__row .field__input { flex: 1; text-transform: uppercase; letter-spacing: 0.08em; }
 .coupon__row .btn { min-height: 52px; }
 .coupon__open { justify-self: start; border: 0; background: none; padding: 0; font-weight: 650; font-size: 0.86rem; color: var(--cocoa); text-decoration: underline; text-underline-offset: 3px; }
-.coupon--on { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: var(--r-sm); background: var(--ok-bg); border: 1px solid rgba(77, 107, 55, 0.3); font-size: 0.86rem; }
+.coupon--on { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1rem; border-radius: var(--r-sm); background: var(--ok-bg); border: 1px solid rgba(196, 154, 88, 0.45); font-size: 0.86rem; }
 .coupon--on > .icon { color: var(--ok); }
 .coupon--on > span { flex: 1; }
 .coupon__sum { display: block; font-size: 0.78rem; color: var(--text-2); }

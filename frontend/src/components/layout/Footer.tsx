@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { allergen, caution, company, contact, ingredients, policies } from '../../content/site';
 import { story } from '../../content/story';
@@ -90,29 +90,66 @@ function FooterSignup() {
 }
 
 /**
- * Editorial espresso footer: a closing brand statement with a spinning shop badge, the
- * founder's question, launch sign-up, a large-type navigation, care details, verified payment
- * options, the companies behind the product, and a sunrise "ingredient horizon" (the real
- * ingredient photos drifting past a rising sachet) in place of a generic wordmark.
+ * Compact espresso footer. One headline row (motto + founder question + spinning shop badge),
+ * one navigation row (brand & sign-up, three link groups, contact & payments), company and
+ * FSSAI details in a disclosure, the legal base row, and a slim "ingredient horizon".
+ * Motion: a gold rule draws across as the footer arrives, columns rise in sequence, a
+ * mandala turns slowly behind, and a soft gold light follows the pointer.
  * No social icons: the brand has no verified social profiles yet.
  */
 export function Footer() {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.classList.add('is-armed');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.08 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const onMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--fx', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--fy', `${e.clientY - r.top}px`);
+  };
+
+  const col = (i: number) => ({ '--i': i }) as React.CSSProperties;
+
   return (
-    <footer className="ft theme-dark curve-top">
+    <footer ref={ref} className="ft theme-dark curve-top" onPointerMove={onMove}>
       <div className="ft__bg" aria-hidden="true">
+        <span className="ft__spot" />
         <span className="ft__blob ft__blob--1" />
         <span className="ft__blob ft__blob--2" />
-        {['a', 'b', 'c'].map((k) => (
+        <svg className="ft__mandala" viewBox="0 0 400 400">
+          {Array.from({ length: 16 }, (_, i) => (
+            <path key={i} d="M200 30 C230 90 230 140 200 190 C170 140 170 90 200 30Z" transform={`rotate(${i * 22.5} 200 200)`} />
+          ))}
+          <circle cx="200" cy="200" r="190" /><circle cx="200" cy="200" r="150" strokeDasharray="2 6" />
+        </svg>
+        {['a', 'b'].map((k) => (
           <svg key={k} className={`ft__leaf ft__leaf--${k}`} viewBox="0 0 100 100"><path d={LEAF} /><path d="M50 8C44 40 38 66 30 90" fill="none" /></svg>
         ))}
       </div>
+      <span className="ft__draw" aria-hidden="true" />
 
       <div className="container">
-        <div className="ft__statement">
-          <p className="ft__motto" lang="hi-Latn" data-reveal>
-            <span>Ek sachet.</span> <em>Poora swaad.</em>
-          </p>
-          <Link to="/shop" className="ft__badge" aria-label="Shop sachets">
+        <div className="ft__head">
+          <div className="ft__say ft__col" style={col(0)}>
+            <p className="ft__motto" lang="hi-Latn"><span>Ek sachet.</span> <em>Poora swaad.</em></p>
+            <figure className="ft__story">
+              <blockquote>“{story.question}”</blockquote>
+              <figcaption>
+                <span className="ft__story-av" aria-hidden="true">{story.founder.initials}</span>
+                <span><strong>{story.founder.name}</strong> · {story.founder.role}</span>
+                <Link to="/about" className="ft__story-link">Read our story <Icon name="arrow" /></Link>
+              </figcaption>
+            </figure>
+          </div>
+          <Link to="/shop" className="ft__badge ft__col" style={col(1)} aria-label="Shop sachets">
             <svg viewBox="0 0 200 200" aria-hidden="true">
               <defs><path id="ft-badge" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0" /></defs>
               <text><textPath href="#ft-badge">{BADGE}</textPath></text>
@@ -121,30 +158,20 @@ export function Footer() {
           </Link>
         </div>
 
-        <figure className="ft__story" data-reveal>
-          <span className="ft__story-mark" aria-hidden="true">“</span>
-          <blockquote>{story.question}</blockquote>
-          <figcaption>
-            <span className="ft__story-av" aria-hidden="true">{story.founder.initials}</span>
-            <span><strong>{story.founder.name}</strong> {story.founder.role}</span>
-            <Link to="/about" className="ft__story-link">Read our story <Icon name="arrow" /></Link>
-          </figcaption>
-        </figure>
-
         <div className="ft__main">
-          <div className="ft__brand">
+          <div className="ft__brand ft__col" style={col(2)}>
             <Logo tone="light" />
             <p className="ft__lede">Protein, Indian botanicals and a probiotic — in one pre-measured sachet.</p>
             <div className="ft__news">
               <p className="ft__k">Coffee &amp; vanilla are coming</p>
               <FooterSignup />
-              <p className="ft__fine">Used only to tell you about the launch. <Link to={policies.privacy}>Privacy notice</Link>.</p>
+              <p className="ft__fine">Launch news only. <Link to={policies.privacy}>Privacy notice</Link>.</p>
             </div>
           </div>
 
           <nav className="ft__nav" aria-label="Footer">
-            {NAV.map((g) => (
-              <div key={g.title} className="ft__group">
+            {NAV.map((g, i) => (
+              <div key={g.title} className="ft__group ft__col" style={col(3 + i)}>
                 <h2 className="ft__k">{g.title}</h2>
                 <ul>
                   {g.links.map((l) => (
@@ -155,7 +182,7 @@ export function Footer() {
             ))}
           </nav>
 
-          <div className="ft__care">
+          <div className="ft__care ft__col" style={col(6)}>
             <h2 className="ft__k">Write to us</h2>
             <a className="ft__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
             <a className="ft__mail ft__mail--alt" href={`mailto:${contact.emailAlt}`}>{contact.emailAlt}</a>
@@ -167,21 +194,28 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="ft__company">
-          {[company.marketedBy, company.manufacturedBy].map((c) => (
-            <div key={c.name}>
-              <p className="ft__k">{c.title}</p>
-              <p className="ft__cname">{c.name}</p>
-              <p>{c.address}</p>
-              <p>FSSAI Lic. No. <span className="tabular">{c.fssai}</span></p>
+        <details className="ft__company ft__col" style={col(7)}>
+          <summary>
+            <span className="ft__k">Company, FSSAI &amp; safety</span>
+            <span className="ft__company-peek">Marketed by {company.marketedBy.name} · Manufactured by {company.manufacturedBy.name}</span>
+            <Icon name="chevron" />
+          </summary>
+          <div className="ft__company-body">
+            {[company.marketedBy, company.manufacturedBy].map((c) => (
+              <div key={c.name}>
+                <p className="ft__k">{c.title}</p>
+                <p className="ft__cname">{c.name}</p>
+                <p>{c.address}</p>
+                <p>FSSAI Lic. No. <span className="tabular">{c.fssai}</span></p>
+              </div>
+            ))}
+            <div>
+              <p className="ft__k">Good to know</p>
+              <p>{allergen}</p>
+              <p>{caution}</p>
             </div>
-          ))}
-          <div>
-            <p className="ft__k">Good to know</p>
-            <p>{allergen}</p>
-            <p>{caution}</p>
           </div>
-        </div>
+        </details>
 
         <div className="ft__base">
           <p>© {new Date().getFullYear()} Vedik Nutra (OPC) Pvt. Ltd.</p>

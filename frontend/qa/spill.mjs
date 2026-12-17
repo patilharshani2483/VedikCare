@@ -6,7 +6,7 @@ const b = await chromium.launch({ channel: 'msedge' });
 for (const w of widths.split(',').map(Number)) {
   const p = await b.newPage({ viewport: { width: w, height: 800 }, reducedMotion: 'reduce' });
   for (const r of routes) {
-    await p.goto(base + r, { waitUntil: 'networkidle' });
+    await p.goto(base + r, { waitUntil: 'load' });
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
     const issues = await p.evaluate(() => {
       const out = [];

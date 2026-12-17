@@ -46,8 +46,8 @@
   --line-dark: rgba(246, 236, 220, 0.16);
 
   /* Feedback */
-  --ok: #4d6b37;
-  --ok-bg: rgba(77, 107, 55, 0.1);
+  --ok: #8a5a22;   /* deep honey-gold for success states (no green) */
+  --ok-bg: rgba(196, 154, 88, 0.16);
   --error: #9b2c1f;
   --error-bg: #f7e1dc;
 
