@@ -24,6 +24,7 @@ export function Comparison() {
     <section className="section compare theme-cream" id="compare" aria-labelledby="compare-title">
       <div className="container">
         <SectionHead id="compare-title" eyebrow="Compare flavours" title="Same sachet." accent="Three moods." align="center" intro="Chocolate is here today. Coffee and vanilla are on their way — here is everything we have published about each." />
+        <p className="compare__hint" aria-hidden="true">Swipe to compare coffee &amp; vanilla <span>→</span></p>
         <div className="compare__scroll" data-reveal tabIndex={0} role="region" aria-label="Flavour comparison table, scrolls sideways on small screens">
           <table className="compare__table">
             <thead>

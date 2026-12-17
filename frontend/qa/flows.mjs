@@ -35,6 +35,7 @@ const count = (p) => p.locator('.header__count').innerText();
   await p.waitForTimeout(400);
   ok('Escape closes drawer', !(await p.locator('.drawer').evaluate((e) => e.classList.contains('is-open'))));
   await p.goto(base + '/cart', { waitUntil: 'load' });
+  await p.locator('main').getByText(/4,478\.40/).first().waitFor({ timeout: 8000 }).catch(() => {});
   const cartText = await p.locator('main').innerText();
   ok('/cart shows 2 boxes total ₹4,478.40', /4,478\.40/.test(cartText));
   await p.getByRole('button', { name: /remove/i }).first().click();

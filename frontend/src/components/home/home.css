@@ -930,7 +930,7 @@
 }
 
 /* =====================================================================
-   Home 3D layer v3 — particles, orbit, ribbons, aura, scroll-driven depth.
+   Home 3D layer v3 — particles, orbit, ribbons, scroll-driven depth.
    Transform / opacity only; all of it is off under prefers-reduced-motion.
    ===================================================================== */
 
@@ -969,14 +969,6 @@
 @keyframes ribbonL { to { transform: translateX(-50%); } }
 @keyframes ribbonR { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 
-/* ---- Cursor aura (mouse only, real cursor stays) */
-.aura, .aura-dot { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
-.has-aura .aura, .has-aura .aura-dot { opacity: 1; }
-.aura { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 1.5px solid rgba(196, 154, 88, 0.8); box-shadow: 0 0 24px rgba(226, 200, 149, 0.45); transition: opacity 0.3s, width 0.35s var(--ease-out), height 0.35s var(--ease-out), margin 0.35s var(--ease-out), background-color 0.35s; }
-.aura.is-hot { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(226, 200, 149, 0.16); border-color: rgba(196, 154, 88, 0.95); }
-.aura.is-down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
-.aura-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #c49a58; }
-
 /* ---- Gold scroll-progress line (pure CSS scroll timeline) */
 .scrollbar { display: none; }
 @supports (animation-timeline: scroll()) {
@@ -1011,7 +1003,7 @@
   .hero__orbit { left: -6%; right: -6%; top: 16%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .goldfield, .aura, .aura-dot { display: none; }
+  .goldfield { display: none; }
   .hero__orbit, .hero__orbit-spin, .ribbons__track, .ribbons__band--front .ribbons__item svg { animation: none !important; opacity: 1; }
 }
 
@@ -1141,4 +1133,75 @@
   .ingr__group, .ingr__detail { display: none; }
   .ingr__ctext { display: block; max-width: 30ch; margin: 0.45rem auto 0; font-size: 0.92rem; line-height: 1.5; color: var(--text-2); }
   .ingr__foot { margin-top: 0.6rem; }
+}
+
+/* =====================================================================
+   Mobile pass (≤700px): designed for the phone, not a squeezed desktop.
+   ===================================================================== */
+.compare__hint { display: none; }
+@media (max-width: 1000px) {
+  .diff__grid { grid-auto-rows: auto; }
+  .diff__card { min-height: 0; }
+}
+@media (max-width: 700px) {
+  /* Sachet advantage: heading flush with the cards; small cards in a 2×2 grid */
+  .diff__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0; }
+  .diff__headcell { margin-bottom: 0.5rem; }
+  .diff__card--hero { grid-template-columns: 0.85fr 1.15fr; align-items: center; }
+  .diff__art { padding: 1.5rem 0.25rem 1rem 0.75rem; }
+  .diff__art picture img { width: min(100%, 150px); }
+  .diff__text { padding: 1.25rem 1.1rem 1.25rem 0; gap: 0.45rem; }
+  .diff__card:not(.diff__card--hero) { padding: 1.1rem 1rem; gap: 0.4rem; }
+  .diff__card:not(.diff__card--hero) > .icon { margin-top: 0.4rem; order: -1; width: 26px; height: 26px; }
+  .diff__card:not(.diff__card--hero) .diff__num { position: absolute; top: 1rem; right: 1rem; }
+  .diff__card h3 { font-size: 1.12rem; line-height: 1.2; }
+  .diff__card p { font-size: 0.84rem; line-height: 1.5; }
+
+  /* What's inside: names on one line (the group shows on the plate) */
+  .ingr__group { display: none; }
+  .ingr__row { grid-template-columns: 2.1rem minmax(0, 1fr) 22px; padding: 0.85rem 0; }
+  .ingr__detail > div { padding-left: 2.1rem; }
+  .ingr__plate { width: min(100%, 340px); }
+
+  /* Rituals: a two-column mosaic instead of six stacked tiles */
+  .rit { --rh: 210px; }
+  .rit__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .rit__tile--hero, .rit__end { grid-column: 1 / -1; }
+  .rit__tile--glass, .rit__tile--coffee { grid-column: 1; }
+  .rit__quote, .rit__tile--vanilla { grid-column: 2; }
+  .rit__tile--hero { grid-row: span 1; }
+  .rit__quote { padding: 1.1rem; gap: 0.5rem; }
+  .rit__quote p { font-size: 1.45rem; }
+  .rit__quote small, .rit__quote span:not([class]) { font-size: 0.75rem; }
+  .rit__tile--coffee figcaption, .rit__tile--vanilla figcaption { left: 0.6rem; right: 0.6rem; bottom: 0.6rem; padding: 0.5rem 0.7rem; font-size: 1.05rem; }
+  .rit__tile--coffee figcaption .label, .rit__tile--vanilla figcaption .label { font-size: 0.6rem; }
+  .rit__tile--glass .rit__chip, .rit__tile--glass figcaption { font-size: 0.75rem; }
+
+  /* Founder story: quote sits on a solid band so it is always readable */
+  .story__media { height: auto; min-height: 520px; }
+  .story__shade { background: linear-gradient(0deg, rgba(43, 22, 15, 0.98) 0%, rgba(43, 22, 15, 0.92) 42%, rgba(43, 22, 15, 0.35) 75%, rgba(43, 22, 15, 0.1) 100%); }
+  .story__q { font-size: clamp(1.6rem, 7vw, 2.1rem); }
+
+  /* Compare: say that the table scrolls, fade its right edge */
+  .compare__hint { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 1.25rem; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }
+  .compare__hint span { animation: hintNudge 1.6s ease-in-out infinite; }
+  .compare__scroll { margin-top: 0.75rem; mask-image: linear-gradient(90deg, #000 85%, rgba(0, 0, 0, 0.35)); -webkit-mask-image: linear-gradient(90deg, #000 85%, rgba(0, 0, 0, 0.35)); }
+  @keyframes hintNudge { 50% { transform: translateX(5px); } }
+
+  /* How-to stats: three equal cards that never squeeze */
+  .film__stats { gap: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .compare__hint span { animation: none; } }
+
+/* What's inside plate: photo and caption stacked in normal flow, so a long name or
+   its description can never cover the ingredient photo. */
+.ingr__plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.6rem, 1.6vw, 1.1rem); }
+.ingr__photo { margin-top: 0; flex: none; width: clamp(120px, 38%, 236px); }
+.ingr__photo img { width: 100%; height: 100%; object-fit: contain; }
+.ingr__caption { position: relative; left: auto; bottom: auto; transform: none; width: 74%; z-index: 1; }
+.ingr__caption .label { margin-bottom: 0.1rem; }
+.ingr__name { font-size: clamp(1.15rem, 0.8rem + 1.1vw, 1.75rem); line-height: 1.12; }
+@media (max-width: 700px) {
+  .ingr__photo { width: clamp(110px, 40%, 150px); }
+  .ingr__photo::before { inset: -18px; }
 }

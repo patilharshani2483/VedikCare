@@ -64,7 +64,6 @@ export function IngredientStory({ headingLevel = 'h2' }: { headingLevel?: 'h2' |
                       aria-expanded={on}
                       aria-controls={`ingr-d-${x.id}`}
                       onClick={() => setActive(i)}
-                      onMouseEnter={() => window.matchMedia('(hover: hover)').matches && setActive(i)}
                     >
                       <span className="ingr__n tabular">{String(i + 1).padStart(2, '0')}</span>
                       <span className="ingr__rname">{x.name}</span>

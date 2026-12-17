@@ -58,6 +58,16 @@ export const useCart = create<CartState>()(
         const items = ((persisted as { items?: CartItem[] })?.items ?? []).map((i) => line(i.qty));
         return { items } as unknown as CartState;
       },
+      // Whatever is stored (an older or hand-edited cart), rebuild each line from the current
+      // product price so totals can never show NaN; drop lines without a usable quantity.
+      merge: (persisted, current) => {
+        const stored = (persisted as { items?: Partial<CartItem>[] } | undefined)?.items ?? [];
+        const items = stored
+          .filter((i) => i?.sku === SKU && Number.isFinite(Number(i.qty)) && Number(i.qty) > 0)
+          .slice(0, 1)
+          .map((i) => line(Number(i.qty)));
+        return { ...current, items };
+      },
     },
   ),
 );

@@ -21,6 +21,7 @@
 @media (prefers-reduced-motion: reduce) { .page-head__blob, .page-head__arch, .page-head__arch::after, .page-head__ring, .page-head__leaf path { animation: none; } }
 .page-head__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 @media (max-width: 900px) { .page-head__grid.has-aside { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .page-head__arch, .page-head__leaf { display: none; } .page-head__deco { opacity: 0.35; } }
 
 .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-3 { display: grid; grid-template-columns: 0.8fr 1fr 1fr; gap: 1rem; }

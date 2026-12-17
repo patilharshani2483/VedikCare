@@ -1,5 +1,4 @@
 import { BrandStory } from '../components/home/BrandStory';
-import { CursorAura } from '../components/home/CursorAura';
 import { Ribbons } from '../components/home/Ribbons';
 import { Comparison } from '../components/home/Comparison';
 import { Differentiators } from '../components/home/Differentiators';
@@ -24,7 +23,6 @@ export default function Home() {
     <>
       <Seo title={seo.title} description={seo.description} path="/" type="product" jsonLd={[organizationLd, productLd, faqLd(faqs.slice(0, 8))]} />
       <span className="scrollbar" aria-hidden="true" />
-      <CursorAura />
       <div className="home3d">
       <Hero />
       <QuickShop />
