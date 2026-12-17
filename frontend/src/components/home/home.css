@@ -1197,7 +1197,10 @@
    its description can never cover the ingredient photo. */
 .ingr__plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.6rem, 1.6vw, 1.1rem); }
 .ingr__photo { margin-top: 0; flex: none; width: clamp(120px, 38%, 236px); }
-.ingr__photo img { width: 100%; height: 100%; object-fit: contain; }
+/* The photos are transparent 180px cut-outs that fill their square: never crop them to the
+   disc (that sliced off leaves and pods) and never draw them past their own size (blur). */
+.ingr__photo { display: grid; place-items: center; }
+.ingr__photo img { width: 88%; height: 88%; max-width: 180px; max-height: 180px; object-fit: contain; border-radius: 0; -webkit-mask-image: radial-gradient(circle closest-side, #000 84%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 84%, transparent 100%); filter: drop-shadow(0 10px 12px rgba(43, 22, 15, 0.22)) contrast(1.04) saturate(1.06); }
 .ingr__caption { position: relative; left: auto; bottom: auto; transform: none; width: 74%; z-index: 1; }
 .ingr__caption .label { margin-bottom: 0.1rem; }
 .ingr__name { font-size: clamp(1.15rem, 0.8rem + 1.1vw, 1.75rem); line-height: 1.12; }
