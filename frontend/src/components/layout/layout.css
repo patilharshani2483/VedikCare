@@ -196,7 +196,7 @@
 
 /* Closing statement + spinning shop badge */
 .ft__statement { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-bottom: clamp(3rem, 2rem + 3vw, 5rem); border-bottom: 1px solid var(--line-dark); }
-.ft__motto { font-family: var(--font-serif); font-size: clamp(3rem, 1.4rem + 6.4vw, 8.4rem); line-height: 0.92; letter-spacing: -0.03em; color: var(--ivory); }
+.ft__motto { font-family: var(--font-serif); font-size: clamp(2.4rem, 1.2rem + 5vw, 6.6rem); line-height: 0.92; letter-spacing: -0.03em; color: var(--ivory); }
 .ft__motto span { display: block; }
 .ft__motto em { display: block; padding-left: 0.9em; font-weight: 400; background: var(--grad-gold); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldSheen 8s ease-in-out infinite; }
 .ft__badge { position: relative; flex: none; width: clamp(120px, 13vw, 176px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--ivory); text-decoration: none; }
