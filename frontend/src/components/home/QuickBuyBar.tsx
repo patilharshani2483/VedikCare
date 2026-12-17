@@ -45,8 +45,8 @@ export function QuickBuyBar() {
       <span className="qbar__thumb" aria-hidden="true"><img src="/assets/product/sachet-front-420.webp" alt="" width={420} height={615} loading="lazy" /></span>
       <span className="qbar__info"><strong>Chocolate · box of 28</strong><span className="tabular">{formatINR(PRICE.unitPaise)} · {PRICE.discountPercent}% off</span></span>
       <QtyStepper value={Math.min(qty, max)} onChange={setQty} max={max} size="sm" />
-      <button type="button" className={`btn btn--gold qbar__add${added ? ' is-added' : ''}`} onClick={() => addQty(qty)} disabled={room < 1}>
-        <Icon name={added ? 'check' : 'cart'} /><span>{added ? 'Added' : 'Add'}</span>
+      <button type="button" className={`btn btn--gold qbar__add${added ? ' is-added' : ''}`} onClick={() => addQty(qty)} title={room < 1 ? `Your bag already has the maximum ${PRICE.maxQty} boxes per order` : undefined}>
+        <Icon name={added ? 'check' : 'cart'} /><span>{added ? 'Added' : room < 1 ? 'View bag' : 'Add'}</span>
       </button>
     </div>
   );

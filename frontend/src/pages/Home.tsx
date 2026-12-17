@@ -11,7 +11,6 @@ import { Lifestyle } from '../components/home/Lifestyle';
 import { Makers } from '../components/home/Makers';
 import { Newsletter } from '../components/home/Newsletter';
 import { NutritionSection } from '../components/home/NutritionSection';
-import { Reviews } from '../components/home/Reviews';
 import { PhilosophyStrip } from '../components/home/PhilosophyStrip';
 import { Showcase } from '../components/home/Showcase';
 import '../components/home/home.css';
@@ -32,7 +31,6 @@ export default function Home() {
       <Lifestyle />
       <HowToUse />
       <BrandStory />
-      <Reviews />
       <Comparison />
       <Makers />
       <FaqSection />

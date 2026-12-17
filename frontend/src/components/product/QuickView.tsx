@@ -75,9 +75,9 @@ export function QuickView() {
               </dl>
               <div className="qv__buy">
                 <QtyStepper value={Math.min(qty, Math.max(1, room))} onChange={setQty} max={Math.max(1, room)} />
-                <button type="button" className={`btn btn--gold btn--lg qv__add${added ? ' is-added' : ''}`} onClick={() => addQty(qty)} disabled={room < 1}>
+                <button type="button" className={`btn btn--gold btn--lg qv__add${added ? ' is-added' : ''}`} onClick={() => { if (room < 1) closeQuickView(); addQty(qty); }}>
                   <Icon name={added ? 'check' : 'cart'} />
-                  <span>{added ? 'Added to bag' : room < 1 ? `Max ${PRICE.maxQty} per order` : `Add to cart · ${formatINR(PRICE.unitPaise * Math.min(qty, room))}`}</span>
+                  <span>{added ? 'Added to bag' : room < 1 ? `Bag full (max ${PRICE.maxQty}) · View bag` : `Add to cart · ${formatINR(PRICE.unitPaise * Math.min(qty, room))}`}</span>
                 </button>
               </div>
               {inCart > 0 && <p className="qv__incart"><Icon name="check" /> {inCart} in your bag</p>}

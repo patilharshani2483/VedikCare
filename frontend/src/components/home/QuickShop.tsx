@@ -47,8 +47,8 @@ function ShopCard({ p, featured }: { p: Product; featured?: boolean }) {
             <p className="qs__price tabular">{formatINR(PRICE.unitPaise)} <s>{formatINR(PRICE.mrpPaise, true)}</s> <small>≈ {formatINR(perSachetPaise)}/sachet</small></p>
             <div className="qs__buy">
               <QtyStepper value={Math.min(qty, max)} onChange={setQty} max={max} size="sm" />
-              <button type="button" className={`btn btn--terra qs__add${added ? ' is-added' : ''}`} onClick={() => addQty(qty)} disabled={room < 1} aria-label={`Add ${qty} ${qty === 1 ? 'box' : 'boxes'} of ${p.fullName} to cart`}>
-                <Icon name={added ? 'check' : 'cart'} /><span>{added ? 'Added' : room < 1 ? 'Max reached' : 'Add to cart'}</span>
+              <button type="button" className={`btn btn--terra qs__add${added ? ' is-added' : ''}`} onClick={() => addQty(qty)} aria-label={room < 1 ? `Bag full (max ${PRICE.maxQty} boxes per order) — view bag` : `Add ${qty} ${qty === 1 ? 'box' : 'boxes'} of ${p.fullName} to cart`}>
+                <Icon name={added ? 'check' : 'cart'} /><span>{added ? 'Added' : room < 1 ? 'Bag full · View bag' : 'Add to cart'}</span>
               </button>
             </div>
           </>
